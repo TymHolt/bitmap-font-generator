@@ -24,3 +24,36 @@ jobs:
 
       - name: Build and verify
         run: mvn -B clean verify
+
+      - name: Smoke test the Studio CLI
+        shell: bash
+        run: |
+          shopt -s nullglob
+          studio_jars=(studio/target/bitmap-font-generator-studio-*.jar)
+          if [[ ${#studio_jars[@]} -ne 1 ]]; then
+            echo "Expected exactly one executable Studio JAR" >&2
+            exit 1
+          fi
+
+          export_dir=$(mktemp -d)
+          trap 'rm -rf -- "$export_dir"' EXIT
+
+          java -Djava.awt.headless=true -jar "${studio_jars[0]}" \
+            -font Dialog -begin 65 -end 67 \
+            -out "$export_dir/atlas.png" -out-xml "$export_dir/atlas.xml"
+
+          python3 - "$export_dir" <<'PY'
+          import sys
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          export_dir = Path(sys.argv[1])
+          with (export_dir / "atlas.png").open("rb") as png:
+              if png.read(8) != b"\x89PNG\r\n\x1a\n" or not png.read(1):
+                  raise SystemExit("Studio CLI did not produce a PNG atlas")
+
+          root = ElementTree.parse(export_dir / "atlas.xml").getroot()
+          glyph_ids = [glyph.get("id") for glyph in root.findall("glyph")]
+          if root.tag != "font" or glyph_ids != ["65", "66", "67"]:
+              raise SystemExit(f"Unexpected font XML: root={root.tag}, glyph IDs={glyph_ids}")
+          PY
