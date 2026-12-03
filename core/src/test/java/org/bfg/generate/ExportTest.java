@@ -1,5 +1,7 @@
 package org.bfg.generate;
 
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -15,6 +17,26 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ExportTest {
+
+    @Test
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void exportsTheHighestCharValue(@TempDir Path directory) throws Exception {
+        final Font font = new Font(Font.DIALOG, Font.PLAIN, 20);
+        final GlyphRange range = new GlyphRange(Character.MAX_VALUE, Character.MAX_VALUE);
+        final BitmapFont bitmapFont = BitmapFontGenerator.generate(font, range, false, false);
+        final Path imageFile = directory.resolve("atlas.png");
+        final Path xmlFile = directory.resolve("atlas.xml");
+
+        assertEquals(1, bitmapFont.getRange().getCount());
+        assertEquals(Character.MAX_VALUE, bitmapFont.getGlyphInfo(Character.MAX_VALUE).charValue);
+
+        Export.export(imageFile.toFile(), xmlFile.toFile(), bitmapFont, false);
+
+        final NodeList glyphs = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(xmlFile.toFile()).getDocumentElement().getElementsByTagName("glyph");
+        assertEquals(1, glyphs.getLength());
+        assertEquals("65535", ((Element) glyphs.item(0)).getAttribute("id"));
+    }
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})

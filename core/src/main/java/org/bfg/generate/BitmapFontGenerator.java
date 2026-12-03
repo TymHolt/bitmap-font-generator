@@ -48,8 +48,9 @@ public final class BitmapFontGenerator {
 
             // Determine max glyph size
             maxGlyphSize.height = fontMetrics.getMaxAscent() + fontMetrics.getMaxDescent();
-            for (char c = range.lowEnd; c <= range.highEnd; c++)
-                maxGlyphSize.width = Math.max(maxGlyphSize.width, fontMetrics.charWidth(c));
+            // int is important. Otherwise, infinite loop if range.highEnd is maximum value.
+            for (int charCode = range.lowEnd; charCode <= range.highEnd; charCode++)
+                maxGlyphSize.width = Math.max(maxGlyphSize.width, fontMetrics.charWidth((char) charCode));
 
             // Check if atlas fits all glyphs
             glyphsPerRow = atlasWidth / maxGlyphSize.width;
@@ -68,27 +69,29 @@ public final class BitmapFontGenerator {
         final GlyphInfo[] glyphInfos = new GlyphInfo[range.getCount()];
 
         // Render glyphs to atlas
-        for (char c = range.lowEnd; c <= range.highEnd; c++) {
+        // int is important. Otherwise, infinite loop if range.highEnd is maximum value.
+        for (int charCode = range.lowEnd; charCode <= range.highEnd; charCode++) {
+            final char character = (char) charCode;
             // TODO Use GlyphMetrics for accuracy and for advance value
 
-            final int glyphIndex = c - range.lowEnd;
+            final int glyphIndex = charCode - range.lowEnd;
             final int column = glyphIndex % glyphsPerRow;
             final int row = glyphIndex / glyphsPerRow;
             final int atlasX = column * maxGlyphSize.width;
             final int atlasY = row * maxGlyphSize.height;
             final int baseline = fontMetrics.getMaxAscent() + atlasY;
 
-            atlasGraphics.drawString(String.valueOf(c), atlasX, baseline);
+            atlasGraphics.drawString(String.valueOf(character), atlasX, baseline);
 
             final int realY = invertYAxis ? atlasHeight - atlasY : atlasY;
-            final int glyphWidth = fontMetrics.charWidth(c);
+            final int glyphWidth = fontMetrics.charWidth(character);
             final int glyphHeight = maxGlyphSize.height;
             final float u = (float) atlasX / (float) atlasWidth;
             final float v = (float) realY / (float) atlasHeight;
             final float uWidth = (float) glyphWidth / (float) atlasWidth;
             final float vHeight = (float) glyphHeight / (float) atlasHeight;
 
-            glyphInfos[glyphIndex] = new GlyphInfo(c, atlasX, realY, glyphWidth, glyphHeight, u, v, uWidth, vHeight);
+            glyphInfos[glyphIndex] = new GlyphInfo(character, atlasX, realY, glyphWidth, glyphHeight, u, v, uWidth, vHeight);
         }
 
         atlasGraphics.dispose();
