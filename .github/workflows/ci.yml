@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build and verify
+        run: mvn -B clean verify
+
+      - name: Smoke test the Studio CLI
+        shell: bash
+        run: |
+          shopt -s nullglob
+          studio_jars=(studio/target/bitmap-font-generator-studio-*.jar)
+          if [[ ${#studio_jars[@]} -ne 1 ]]; then
+            echo "Expected exactly one executable Studio JAR" >&2
+            exit 1
+          fi
+
+          python3 - "${studio_jars[0]}" <<'PY'
+          import subprocess
+          import sys
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from xml.etree import ElementTree
+
+          def verify_export(image_file, xml_file, expected_ids):
+              with image_file.open("rb") as png:
+                  if png.read(8) != b"\x89PNG\r\n\x1a\n" or not png.read(1):
+                      raise SystemExit("Studio CLI did not produce a PNG atlas")
+
+              root = ElementTree.parse(xml_file).getroot()
+              glyph_ids = [glyph.get("id") for glyph in root.findall("glyph")]
+              if root.tag != "font" or glyph_ids != expected_ids:
+                  raise SystemExit(f"Unexpected font XML: root={root.tag}, glyph IDs={glyph_ids}")
+
+          with TemporaryDirectory() as directory:
+              image_file = Path(directory) / "atlas.png"
+              xml_file = Path(directory) / "atlas.xml"
+              command = [
+                  "java", "-Djava.awt.headless=true", "-jar", sys.argv[1], "-font", "Dialog",
+                  "-out", str(image_file), "-out-xml", str(xml_file),
+              ]
+
+              subprocess.run(command + ["-begin", "65", "-end", "67"],
+                             input="", text=True, timeout=30, check=True)
+              verify_export(image_file, xml_file, ["65", "66", "67"])
+              original_png = image_file.read_bytes()
+              original_xml = xml_file.read_bytes()
+
+              changed_export = command + ["-begin", "68", "-end", "70", "-size", "48"]
+              declined = subprocess.run(changed_export, input="no\n", text=True,
+                                        stdout=subprocess.PIPE, timeout=30, check=True)
+              if "(Yes/No)" not in declined.stdout:
+                  raise SystemExit(f"Studio CLI did not ask before overwriting: {declined.stdout!r}")
+              if image_file.read_bytes() != original_png or xml_file.read_bytes() != original_xml:
+                  raise SystemExit("Studio CLI changed an existing file after overwrite was declined")
+
+              forced = subprocess.run(changed_export + ["-force", "true"], input="", text=True,
+                                      stdout=subprocess.PIPE, timeout=30, check=True)
+              if "(Yes/No)" in forced.stdout:
+                  raise SystemExit("Studio CLI asked for confirmation despite -force true")
+              verify_export(image_file, xml_file, ["68", "69", "70"])
+              if image_file.read_bytes() == original_png:
+                  raise SystemExit("Studio CLI did not replace the PNG atlas with -force true")
+          PY

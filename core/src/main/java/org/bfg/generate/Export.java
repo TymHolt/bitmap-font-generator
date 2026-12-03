@@ -51,11 +51,12 @@ public final class Export {
             document.appendChild(fontElement);
 
             final GlyphRange range = bitmapFont.getRange();
-            for (char c = range.lowEnd; c <= range.highEnd; c++) {
-                final GlyphInfo glyphInfo = bitmapFont.getGlyphInfo(c);
+            // int is important. Otherwise, infinite loop if range.highEnd is maximum value.
+            for (int charCode = range.lowEnd; charCode <= range.highEnd; charCode++) {
+                final GlyphInfo glyphInfo = bitmapFont.getGlyphInfo((char) charCode);
 
                 final Element glyphElement = document.createElement("glyph");
-                glyphElement.setAttribute("id", Integer.toString(c));
+                glyphElement.setAttribute("id", Integer.toString(charCode));
                 glyphElement.setAttribute("x", Integer.toString(glyphInfo.x));
                 glyphElement.setAttribute("y", Integer.toString(glyphInfo.y));
                 glyphElement.setAttribute("width", Integer.toString(glyphInfo.width));

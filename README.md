@@ -43,8 +43,15 @@ arguments to run with a **GUI** or use command line arguments to run the generat
 ```
 
 ### Build
-This project uses **Maven** as build tool and targets **Java 21**. Run
+This project uses **Maven** and targets **Java 21**. Build both modules from the repository root.
 
-> mvn clean package
+```sh
+mvn clean package
+```
 
-to get an executable .jar file, which can also be used as a library for projects.
+- `core/target/bitmap-font-generator-core-0.3.0-SNAPSHOT.jar` contains font generation and PNG/XML export.
+  Use the Maven dependency `org.bfg:bitmap-font-generator-core:0.3.0-SNAPSHOT` in other projects.
+  To make it available in your local Maven repository, run `mvn install` from the repository root.
+- `studio/target/bitmap-font-generator-studio-0.3.0-SNAPSHOT.jar` contains the GUI, CLI, and Core.
+  Launch it with `java -jar studio/target/bitmap-font-generator-studio-0.3.0-SNAPSHOT.jar`.
+  Pass CLI arguments to the same JAR for command-line use.
