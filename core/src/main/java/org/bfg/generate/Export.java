@@ -48,6 +48,7 @@ public final class Export {
             fontElement.setAttribute("leading", Integer.toString(bitmapFont.getLeading()));
             fontElement.setAttribute("ascent", Integer.toString(bitmapFont.getAscent()));
             fontElement.setAttribute("descent", Integer.toString(bitmapFont.getDescent()));
+            fontElement.setAttribute("invertedYAxis", Boolean.toString(bitmapFont.isYAxisInverted()));
             document.appendChild(fontElement);
 
             final GlyphRange range = bitmapFont.getRange();
