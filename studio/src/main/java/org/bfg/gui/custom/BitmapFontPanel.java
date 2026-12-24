@@ -61,8 +61,8 @@ public final class BitmapFontPanel extends JPanel implements MouseMotionListener
         final int realY = this.font.isYAxisInverted() ? this.font.getAtlasImage().getHeight() - sourceY - 1 : sourceY;
 
         final GlyphRange range = this.font.getRange();
-        for (char c = range.lowEnd; c <= range.highEnd; c++) {
-            final GlyphInfo glyphInfo = this.font.getGlyphInfo(c);
+        for (int charCode = range.lowEnd; charCode <= range.highEnd; charCode++) {
+            final GlyphInfo glyphInfo = this.font.getGlyphInfo((char) charCode);
             if (glyphBoundsContains(glyphInfo, sourceX, realY + (this.font.isYAxisInverted() ? glyphInfo.height : 0)))
                 return glyphInfo;
         }
@@ -171,7 +171,7 @@ public final class BitmapFontPanel extends JPanel implements MouseMotionListener
                 graphics.drawLine(frameX, yOffset, frameX, yOffset + size - 1);
             }
 
-            for (int y = maxGlyphSize.height; y < renderHeight; y += maxGlyphSize.height) {
+            for (int y = maxGlyphSize.height; y > 0 && y < renderHeight; y += maxGlyphSize.height) {
                 final float normalizedY = (float) y / (float) renderHeight;
                 final int frameY = Math.round(normalizedY * (float) size) + yOffset;
                 graphics.drawLine(xOffset, frameY, xOffset + size - 1, frameY);

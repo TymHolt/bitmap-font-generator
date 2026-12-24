@@ -1,4 +1,7 @@
 # Bitmap Font Generator
+
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 This tool can generate bitmap fonts from TrueType fonts installed on your system. Style and size
 can be adjusted, and you can preview your generated font before exporting it. In addition to the
 image exported as ```.png```, you will have a ```.xml``` file containing all metadata. Either start it without

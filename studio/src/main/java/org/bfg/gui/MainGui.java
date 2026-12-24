@@ -17,6 +17,9 @@ public final class MainGui extends JFrame {
      * The presenter interface for this GUI.
      */
     public interface IMainGuiPresenter extends IGuiPresenter {
+        /** Opens the bitmap font import dialog. */
+        void onOpenImportDialog();
+
         /**
          * Will be called by this GUI when the show grid action is toggled.
          *
@@ -32,6 +35,8 @@ public final class MainGui extends JFrame {
         void onActionShowUvCoordinates(boolean state);
     }
     private IMainGuiPresenter guiPresenter = new IMainGuiPresenter() {
+        @Override
+        public void onOpenImportDialog() {}
         @Override
         public void onActionShowGrid(boolean state) {}
         @Override
@@ -75,6 +80,10 @@ public final class MainGui extends JFrame {
         final JMenuItem newItem = new JMenuItem("New");
         newItem.addActionListener(event -> this.guiPresenter.onOpenNewFile());
         fileMenu.add(newItem);
+
+        final JMenuItem importItem = new JMenuItem("Import");
+        importItem.addActionListener(event -> this.guiPresenter.onOpenImportDialog());
+        fileMenu.add(importItem);
 
         final JMenuItem exportItem = new JMenuItem("Export");
         exportItem.addActionListener(event -> {

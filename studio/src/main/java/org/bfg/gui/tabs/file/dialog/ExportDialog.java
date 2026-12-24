@@ -145,7 +145,7 @@ public final class ExportDialog extends JDialog {
     }
 
     /**
-     * Returns the resulting export configuration. Als contains a flag if export was canceled.
+     * Returns the resulting export configuration. Also contains a flag if export was canceled.
      *
      * @return The resulting export configuration
      */

@@ -1,12 +1,18 @@
 package org.bfg.gui;
 
+import org.bfg.generate.BitmapFont;
+import org.bfg.generate.Import;
 import org.bfg.gui.tabs.TabView;
 import org.bfg.gui.tabs.file.FileTabPresenter;
 import org.bfg.gui.tabs.file.FileTabView;
+import org.bfg.gui.tabs.file.ImportTabView;
+import org.bfg.gui.tabs.file.dialog.ImportDialog;
 import org.bfg.gui.tabs.welcome.WelcomeTabPresenter;
 import org.bfg.gui.tabs.welcome.WelcomeTabView;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import java.io.IOException;
 import java.util.Objects;
 
 /**
@@ -43,6 +49,31 @@ public final class MainGuiPresenter implements MainGui.IMainGuiPresenter {
         presenter.setShowUvCoordinates(this.showUvCoordinatesFlag);
         view.setPresenter(presenter);
         this.gui.openTab("New", view);
+    }
+
+    @Override
+    public void onOpenImportDialog() {
+        final ImportDialog dialog = new ImportDialog(this.gui, "Import Bitmap Font");
+        dialog.setVisible(true);
+        final ImportDialog.ImportDialogResult result = dialog.getResult();
+        if (!result.confirmed)
+            return;
+
+        if (result.imageFile.getPath().isBlank() || result.dataFile.getPath().isBlank()) {
+            JOptionPane.showMessageDialog(this.gui, "Choose an image file and an XML data file.",
+                "Import Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            final BitmapFont font = Import.reimport(result.imageFile, result.dataFile);
+            final ImportTabView view = new ImportTabView(font, this);
+            view.getPresenter().setShowGrid(this.showGridFlag);
+            view.getPresenter().setShowUvCoordinates(this.showUvCoordinatesFlag);
+            this.gui.openTab(result.dataFile.getName(), view);
+        } catch (IOException exception) {
+            JOptionPane.showMessageDialog(this.gui, exception.getMessage(), "Import Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     @Override
