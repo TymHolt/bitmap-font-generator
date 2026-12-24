@@ -52,9 +52,31 @@ This project uses **Maven** and targets **Java 21**. Build both modules from the
 mvn clean package
 ```
 
-- `core/target/bitmap-font-generator-core-0.3.0-SNAPSHOT.jar` contains font generation and PNG/XML export.
+- `core/target/bitmap-font-generator-core-0.3.0-SNAPSHOT.jar` contains font generation, PNG/XML import and export,
+  and text rendering utilities independent of an underlying graphics-backend.
   Use the Maven dependency `org.bfg:bitmap-font-generator-core:0.3.0-SNAPSHOT` in other projects.
   To make it available in your local Maven repository, run `mvn install` from the repository root.
 - `studio/target/bitmap-font-generator-studio-0.3.0-SNAPSHOT.jar` contains the GUI, CLI, and Core.
   Launch it with `java -jar studio/target/bitmap-font-generator-studio-0.3.0-SNAPSHOT.jar`.
   Pass CLI arguments to the same JAR for command-line use.
+
+### Text rendering
+
+The core provides the `BitmapTextRenderUtil` class to measure and draw text. The graphics-backend needs to be provided
+by implementing an `IBitmapGlyphRenderer`.
+
+```java
+final BitmapFont font = Import.reimport(new File("font.png"), new File("font.xml"));
+final IBitmapGlyphRenderer renderer = (glyphInfo, x, y, width, height) -> {
+    // Render the glyph using your graphics backend (e.g. OpenGL, ...)
+};
+
+final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil('?', renderer);
+final String text = "Hello World!\nSecond line";
+
+final float width = renderUtil.getTextWidth(font, text, 1.0f);
+final float height = renderUtil.getTextHeight(font, text, 1.0f);
+renderUtil.render(font, text, 100, 100, 1.0f);
+```
+
+Multiline text is supported. Rendering coordinates have a downward-facing Y-axis.
