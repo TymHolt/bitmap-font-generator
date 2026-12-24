@@ -18,6 +18,7 @@ public final class ImportDialog extends JDialog {
 
     private final JTextField imageFileField;
     private final JTextField dataFileField;
+    private boolean confirmed = false;
 
     /**
      * Creates an instance of this modal dialog centered on the {@code parent}.
@@ -60,10 +61,19 @@ public final class ImportDialog extends JDialog {
         add(Box.createVerticalStrut(50));
 
         final JButton cancelButton = new JButton("Cancel");
-        cancelButton.addActionListener(event -> dispose());
+        cancelButton.addActionListener(event -> {
+            this.confirmed = false;
+            dispose();
+        });
+        final JButton importButton = new JButton("Import");
+        importButton.addActionListener(event -> {
+            this.confirmed = true;
+            dispose();
+        });
         final JPanel buttons = new JPanel(new BorderLayout());
         buttons.add(cancelButton, BorderLayout.LINE_START);
         buttons.add(Box.createHorizontalStrut(360), BorderLayout.CENTER);
+        buttons.add(importButton, BorderLayout.LINE_END);
         add(buttons);
 
         pack();
@@ -147,5 +157,36 @@ public final class ImportDialog extends JDialog {
             return name.substring(0, extensionIndex);
 
         return name;
+    }
+
+    /**
+     * Returns the file selection and confirmation state after the dialog closes.
+     *
+     * @return The resulting import configuration.
+     */
+    public ImportDialogResult getResult() {
+        return new ImportDialogResult(
+            this.confirmed, new File(this.imageFileField.getText()), new File(this.dataFileField.getText()));
+    }
+
+    /**
+     * Contains the file selection and confirmation state of an {@link ImportDialog}.
+     */
+    public static final class ImportDialogResult {
+
+        /** {@code true} if the user confirmed the import. */
+        public final boolean confirmed;
+
+        /** Path to the atlas image file. */
+        public final File imageFile;
+
+        /** Path to the XML file containing the font metadata. */
+        public final File dataFile;
+
+        private ImportDialogResult(boolean confirmed, File imageFile, File dataFile) {
+            this.confirmed = confirmed;
+            this.imageFile = imageFile;
+            this.dataFile = dataFile;
+        }
     }
 }

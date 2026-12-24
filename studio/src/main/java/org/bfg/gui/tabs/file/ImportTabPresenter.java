@@ -13,6 +13,12 @@ final class ImportTabPresenter implements ITabPresenter {
     private final ImportTabView view;
     private final BitmapFont font;
 
+    /**
+     * Binds the presenter to the imported font and its view.
+     *
+     * @param view The {@link ImportTabView} to present, must not be {@code null}.
+     * @param font The imported font to display, must not be {@code null}.
+     */
     ImportTabPresenter(ImportTabView view, BitmapFont font) {
         Objects.requireNonNull(font);
 

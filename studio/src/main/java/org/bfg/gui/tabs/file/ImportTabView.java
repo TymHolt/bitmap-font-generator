@@ -16,6 +16,11 @@ public final class ImportTabView extends TabView {
     private final GlyphView glyphView;
     private final ImportTabPresenter presenter;
 
+    /**
+     * Builds the atlas and glyph views for the imported font.
+     *
+     * @param font The imported font to display, must not be {@code null}.
+     */
     public ImportTabView(BitmapFont font) {
         super(new BorderLayout());
 
@@ -32,15 +37,30 @@ public final class ImportTabView extends TabView {
         return this.presenter;
     }
 
+    /**
+     * Sets the font displayed in the atlas and glyph views.
+     *
+     * @param font The imported font, must not be {@code null}.
+     */
     void setBitmapFont(BitmapFont font) {
         this.bitmapFontPanel.setBitmapFont(font);
         this.glyphView.setBitmapFont(font);
     }
 
+    /**
+     * Sets whether to show the grid on the atlas.
+     *
+     * @param flag {@code true} to show the grid.
+     */
     void setShowGrid(boolean flag) {
         this.bitmapFontPanel.setShowGrid(flag);
     }
 
+    /**
+     * Sets whether glyph bounds are displayed as normalized UV coordinates.
+     *
+     * @param flag {@code true} to show UV coordinates, or {@code false} to show pixel coordinates.
+     */
     void setShowUvCoordinates(boolean flag) {
         this.glyphView.setShowUvCoordinates(flag);
     }
