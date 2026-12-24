@@ -67,7 +67,7 @@ public final class MainGuiPresenter implements MainGui.IMainGuiPresenter {
 
         try {
             final BitmapFont font = Import.reimport(result.imageFile, result.dataFile);
-            final ImportTabView view = new ImportTabView(font);
+            final ImportTabView view = new ImportTabView(font, this);
             view.getPresenter().setShowGrid(this.showGridFlag);
             view.getPresenter().setShowUvCoordinates(this.showUvCoordinatesFlag);
             this.gui.openTab(result.dataFile.getName(), view);

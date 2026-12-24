@@ -1,6 +1,7 @@
 package org.bfg.gui.tabs.file;
 
 import org.bfg.generate.BitmapFont;
+import org.bfg.gui.IGuiPresenter;
 import org.bfg.gui.custom.BitmapFontPanel;
 import org.bfg.gui.tabs.TabView;
 import org.bfg.gui.tabs.file.character.GlyphView;
@@ -19,9 +20,10 @@ public final class ImportTabView extends TabView {
     /**
      * Builds the atlas and glyph views for the imported font.
      *
-     * @param font The imported font to display, must not be {@code null}.
+     * @param font         The imported font to display, must not be {@code null}.
+     * @param guiPresenter The parent presenter for the GUI, must not be {@code null}.
      */
-    public ImportTabView(BitmapFont font) {
+    public ImportTabView(BitmapFont font, IGuiPresenter guiPresenter) {
         super(new BorderLayout());
 
         this.glyphView = new GlyphView();
@@ -29,7 +31,7 @@ public final class ImportTabView extends TabView {
         add(this.bitmapFontPanel, BorderLayout.CENTER);
         add(this.glyphView, BorderLayout.LINE_END);
 
-        this.presenter = new ImportTabPresenter(this, font);
+        this.presenter = new ImportTabPresenter(this, font, guiPresenter);
     }
 
     @Override

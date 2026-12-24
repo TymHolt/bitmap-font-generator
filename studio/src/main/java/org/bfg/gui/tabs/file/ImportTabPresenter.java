@@ -1,8 +1,13 @@
 package org.bfg.gui.tabs.file;
 
 import org.bfg.generate.BitmapFont;
+import org.bfg.generate.Export;
+import org.bfg.gui.IGuiPresenter;
 import org.bfg.gui.tabs.TabView.ITabPresenter;
+import org.bfg.gui.tabs.file.dialog.ExportDialog;
 
+import javax.swing.JOptionPane;
+import java.io.IOException;
 import java.util.Objects;
 
 /**
@@ -12,18 +17,22 @@ final class ImportTabPresenter implements ITabPresenter {
 
     private final ImportTabView view;
     private final BitmapFont font;
+    private final IGuiPresenter guiPresenter;
 
     /**
      * Binds the presenter to the imported font and its view.
      *
-     * @param view The {@link ImportTabView} to present, must not be {@code null}.
-     * @param font The imported font to display, must not be {@code null}.
+     * @param view         The {@link ImportTabView} to present, must not be {@code null}.
+     * @param font         The imported font to display, must not be {@code null}.
+     * @param guiPresenter The parent presenter for the GUI, must not be {@code null}.
      */
-    ImportTabPresenter(ImportTabView view, BitmapFont font) {
+    ImportTabPresenter(ImportTabView view, BitmapFont font, IGuiPresenter guiPresenter) {
         Objects.requireNonNull(font);
+        Objects.requireNonNull(guiPresenter);
 
         this.view = view;
         this.font = font;
+        this.guiPresenter = guiPresenter;
     }
 
     @Override
@@ -32,7 +41,19 @@ final class ImportTabPresenter implements ITabPresenter {
     }
 
     @Override
-    public void doActionExport() {}
+    public void doActionExport() {
+        final ExportDialog dialog = new ExportDialog(this.guiPresenter.getGuiParent(), "Export Bitmap Font");
+        dialog.setVisible(true);
+        final ExportDialog.ExportDialogResult result = dialog.getResult();
+        if (!result.confirmed)
+            return;
+
+        try {
+            Export.export(result.imageFile, result.dataFile, this.font, result.exportUV);
+        } catch (IOException exception) {
+            JOptionPane.showMessageDialog(this.view, exception.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
 
     @Override
     public void setShowGrid(boolean flag) {
