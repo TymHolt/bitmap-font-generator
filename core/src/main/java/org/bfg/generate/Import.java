@@ -28,7 +28,7 @@ public final class Import {
      * Imports a {@link BitmapFont} from previously exported files. An image file containing the rendered atlas and a
      * {@code .xml} file containing the font and glyph metadata. Importing only from an image file is not possible.
      *
-     * @param imageFile The {@code .png} image file for the atlas, must not be {@code null}.
+     * @param imageFile The atlas image in a format supported by {@link ImageIO}, must not be {@code null}.
      * @param dataFile  The {@code .xml} file for the metadata, must not be {@code null}.
      */
     public static BitmapFont reimport(File imageFile, File dataFile) throws IOException {
