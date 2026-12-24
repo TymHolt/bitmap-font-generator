@@ -9,10 +9,11 @@ import javax.imageio.ImageIO;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -36,10 +37,13 @@ public final class Import {
 
         final BufferedImage atlas;
         try {
-            atlas = ImageIO.read(new FileInputStream(imageFile));
+            atlas = ImageIO.read(imageFile);
         } catch (IOException exception) {
             throw new IOException("Could not read font atlas from " + imageFile, exception);
         }
+        
+        if (atlas == null)
+            throw new IOException("Unsupported font atlas image in " + imageFile);
 
         final Document data;
         try {
@@ -84,7 +88,37 @@ public final class Import {
                 throw new IOException("Duplicate glyph ID: " + id);
         }
 
-        throw new RuntimeException("Not ready yet");
+        if (glyphs.isEmpty())
+            throw new IOException("No glyph entries in " + dataFile);
+
+        final int firstId = Collections.min(glyphs.keySet());
+        final int lastId = Collections.max(glyphs.keySet());
+        final GlyphRange range = new GlyphRange((char) firstId, (char) lastId);
+        if (glyphs.size() != range.getCount())
+            throw new IOException("Missing glyph IDs in range " + firstId + " to " + lastId + " in " + dataFile);
+
+        final int atlasWidth = atlas.getWidth();
+        final int atlasHeight = atlas.getHeight();
+        final GlyphInfo[] glyphInfos = new GlyphInfo[range.getCount()];
+        // The generator reserves at least one pixel of width per glyph slot.
+        final Dimension maxGlyphSize = new Dimension(1, 0);
+        for (int id = firstId; id <= lastId; id++) {
+            final GlyphData glyph = glyphs.get(id);
+            final int imageY = invertedYAxis ? atlasHeight - glyph.y() : glyph.y();
+            if (glyph.x() > atlasWidth - glyph.width() || imageY < 0 || imageY > atlasHeight - glyph.height())
+                throw new IOException("Glyph ID " + id + " is outside the atlas in " + dataFile);
+
+            final float u = (float) glyph.x() / atlasWidth;
+            final float v = (float) glyph.y() / atlasHeight;
+            final float uWidth = (float) glyph.width() / atlasWidth;
+            final float vHeight = (float) glyph.height() / atlasHeight;
+            glyphInfos[id - firstId] = new GlyphInfo((char) id, glyph.x(), glyph.y(), glyph.width(), glyph.height(),
+                u, v, uWidth, vHeight);
+            maxGlyphSize.width = Math.max(maxGlyphSize.width, glyph.width());
+            maxGlyphSize.height = Math.max(maxGlyphSize.height, glyph.height());
+        }
+
+        return new BitmapFont(atlas, glyphInfos, range, leading, ascent, descent, maxGlyphSize, invertedYAxis);
     }
 
     private static int readNonNegativeInt(Element element, String attribute) throws IOException {
