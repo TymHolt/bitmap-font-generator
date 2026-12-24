@@ -3,6 +3,7 @@ package org.bfg.gui;
 import org.bfg.gui.tabs.TabView;
 import org.bfg.gui.tabs.file.FileTabPresenter;
 import org.bfg.gui.tabs.file.FileTabView;
+import org.bfg.gui.tabs.file.dialog.ImportDialog;
 import org.bfg.gui.tabs.welcome.WelcomeTabPresenter;
 import org.bfg.gui.tabs.welcome.WelcomeTabView;
 
@@ -43,6 +44,12 @@ public final class MainGuiPresenter implements MainGui.IMainGuiPresenter {
         presenter.setShowUvCoordinates(this.showUvCoordinatesFlag);
         view.setPresenter(presenter);
         this.gui.openTab("New", view);
+    }
+
+    @Override
+    public void onOpenImportDialog() {
+        final ImportDialog dialog = new ImportDialog(this.gui, "Import Bitmap Font");
+        dialog.setVisible(true);
     }
 
     @Override
