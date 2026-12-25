@@ -1,5 +1,6 @@
 package org.bfg.gui.custom;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.bfg.generate.BitmapFont;
 import org.bfg.generate.GlyphInfo;
 import org.bfg.generate.GlyphRange;
@@ -18,7 +19,7 @@ import java.util.Objects;
 public final class BitmapFontPanel extends JPanel implements MouseMotionListener, MouseListener {
 
     private final IGlyphSelectionListener glyphSelectionListener;
-    private BitmapFont font;
+    private BitmapFont<AwtBitmapAtlas> font;
     private BufferedImage renderImage = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
     private Graphics2D renderGraphics = this.renderImage.createGraphics();
     private Rectangle renderArea = new Rectangle(0, 0, 0, 0);
@@ -58,7 +59,7 @@ public final class BitmapFontPanel extends JPanel implements MouseMotionListener
         final float normalizedY = yLocal / (float) this.renderArea.height;
         final int sourceX = (int) (normalizedX * (float) this.renderImage.getWidth());
         final int sourceY = (int) (normalizedY * (float) this.renderImage.getHeight());
-        final int realY = this.font.isYAxisInverted() ? this.font.getAtlasImage().getHeight() - sourceY - 1 : sourceY;
+        final int realY = this.font.isYAxisInverted() ? this.font.getAtlas().getHeight() - sourceY - 1 : sourceY;
 
         final GlyphRange range = this.font.getRange();
         for (int charCode = range.lowEnd; charCode <= range.highEnd; charCode++) {
@@ -91,7 +92,7 @@ public final class BitmapFontPanel extends JPanel implements MouseMotionListener
      *
      * @param font The font to display, must not be {@code null}.
      */
-    public void setBitmapFont(BitmapFont font) {
+    public void setBitmapFont(BitmapFont<AwtBitmapAtlas> font) {
         Objects.requireNonNull(font);
         this.font = font;
 
@@ -144,13 +145,13 @@ public final class BitmapFontPanel extends JPanel implements MouseMotionListener
             this.renderGraphics.setColor(Color.BLACK);
             this.renderGraphics.fillRect(0, 0, renderWidth, renderHeight);
         } else
-            this.renderGraphics.drawImage(this.font.getAtlasImage(), 0, 0, null);
+            this.renderGraphics.drawImage(this.font.getAtlas().getImage(), 0, 0, null);
 
         // Render mouse highlight
         if (this.currentSelection != null) {
             final int y = this.currentSelection.y;
             final int realY = this.font.isYAxisInverted() ?
-                this.font.getAtlasImage().getHeight() - y : y;
+                this.font.getAtlas().getHeight() - y : y;
             invertRenderImageArea(this.currentSelection.x, realY, this.currentSelection.width,
                 this.currentSelection.height);
         }
@@ -162,16 +163,17 @@ public final class BitmapFontPanel extends JPanel implements MouseMotionListener
         graphics.drawImage(this.renderImage, xOffset, yOffset, size, size, null);
 
         if (this.showGridFlag && this.font != null) {
-            final Dimension maxGlyphSize = this.font.getMaxGlyphSize();
+            final int maxGlyphWidth = this.font.getMaxGlyphWidth();
+            final int maxGlyphHeight = this.font.getMaxGlyphHeight();
             graphics.setColor(Color.RED);
 
-            for (int x = maxGlyphSize.width; x < renderWidth; x += maxGlyphSize.width) {
+            for (int x = maxGlyphWidth; x < renderWidth; x += maxGlyphWidth) {
                 final float normalizedX = (float) x / (float) renderWidth;
                 final int frameX = Math.round(normalizedX * (float) size) + xOffset;
                 graphics.drawLine(frameX, yOffset, frameX, yOffset + size - 1);
             }
 
-            for (int y = maxGlyphSize.height; y > 0 && y < renderHeight; y += maxGlyphSize.height) {
+            for (int y = maxGlyphHeight; y > 0 && y < renderHeight; y += maxGlyphHeight) {
                 final float normalizedY = (float) y / (float) renderHeight;
                 final int frameY = Math.round(normalizedY * (float) size) + yOffset;
                 graphics.drawLine(xOffset, frameY, xOffset + size - 1, frameY);
@@ -207,8 +209,8 @@ public final class BitmapFontPanel extends JPanel implements MouseMotionListener
     }
 
     private void createRenderImage() {
-        final BufferedImage atlasImage = this.font.getAtlasImage();
-        this.renderImage = new BufferedImage(atlasImage.getWidth(), atlasImage.getHeight(),
+        final AwtBitmapAtlas atlas = this.font.getAtlas();
+        this.renderImage = new BufferedImage(atlas.getWidth(), atlas.getHeight(),
             BufferedImage.TYPE_INT_RGB);
         this.renderGraphics = this.renderImage.createGraphics();
     }

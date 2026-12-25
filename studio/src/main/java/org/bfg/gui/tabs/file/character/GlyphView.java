@@ -1,5 +1,6 @@
 package org.bfg.gui.tabs.file.character;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.bfg.generate.BitmapFont;
 import org.bfg.generate.GlyphInfo;
 
@@ -24,7 +25,7 @@ public final class GlyphView extends JPanel {
     private final JLabel labelWidth;
     private final JLabel labelHeight;
     private final SubImageView subImageView;
-    private BitmapFont bitmapFont;
+    private BitmapFont<AwtBitmapAtlas> bitmapFont;
     private boolean showUvCoordinates = false;
 
     /**
@@ -112,10 +113,10 @@ public final class GlyphView extends JPanel {
 
         if (this.bitmapFont != null) {
             final int realY = this.bitmapFont.isYAxisInverted() ?
-                this.bitmapFont.getAtlasImage().getHeight() - selection.y : selection.y;
+                this.bitmapFont.getAtlas().getHeight() - selection.y : selection.y;
 
             this.subImageView.setSubImage(selection.x, realY, selection.width, selection.height,
-                this.bitmapFont.getAtlasImage());
+                this.bitmapFont.getAtlas().getImage());
         }
     }
 
@@ -124,7 +125,7 @@ public final class GlyphView extends JPanel {
      *
      * @param bitmapFont The font used for the preview.
      */
-    public void setBitmapFont(BitmapFont bitmapFont) {
+    public void setBitmapFont(BitmapFont<AwtBitmapAtlas> bitmapFont) {
         this.bitmapFont = bitmapFont;
     }
 

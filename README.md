@@ -30,7 +30,7 @@ arguments to run with a **GUI** or use command line arguments to run the generat
 ### XML Metadata
 
 ```xml
-<font leading="0">
+<font leading="0" ascent="10" descent="3" invertedYAxis="false">
     <glyph id="0" x="0" y="0" width="3" height="13"/>
     <glyph id="1" x="10" y="0" width="3" height="13"/>
     <glyph id="2" x="20" y="0" width="3" height="13"/>
@@ -41,32 +41,90 @@ arguments to run with a **GUI** or use command line arguments to run the generat
     <glyph id="7" x="70" y="0" width="3" height="13"/>
     <glyph id="8" x="80" y="0" width="3" height="13"/>
     <glyph id="9" x="90" y="0" width="3" height="13"/>
-    <...>
+    <!-- ... -->
 </font>
 ```
 
 ### Build
-This project uses **Maven** and targets **Java 21**. Build both modules from the repository root.
+This project uses **Maven** and requires **Java 21** to build all modules from the repository root.
+The Core targets **Java 17**.
 
 ```sh
 mvn clean package
 ```
 
-- `core/target/bitmap-font-generator-core-0.3.0-SNAPSHOT.jar` contains font generation, PNG/XML import and export,
+- `core/target/bitmap-font-generator-core-0.3.0-SNAPSHOT.jar` contains bitmap font data structures, XML import and export,
   and text rendering utilities independent of an underlying graphics-backend.
-  Use the Maven dependency `org.bfg:bitmap-font-generator-core:0.3.0-SNAPSHOT` in other projects.
-  To make it available in your local Maven repository, run `mvn install` from the repository root.
-- `studio/target/bitmap-font-generator-studio-0.3.0-SNAPSHOT.jar` contains the GUI, CLI, and Core.
+- `backend-awt/target/bitmap-font-generator-backend-awt-0.3.0-SNAPSHOT.jar` contains AWT font generation and PNG/XML
+  import and export.
+- `studio/target/bitmap-font-generator-studio-0.3.0-SNAPSHOT.jar` contains the GUI, CLI, AWT backend, and Core.
   Launch it with `java -jar studio/target/bitmap-font-generator-studio-0.3.0-SNAPSHOT.jar`.
   Pass CLI arguments to the same JAR for command-line use.
+
+### Maven dependencies
+
+Run `mvn install` from the repository root to make the libraries available in your local Maven repository.
+Add the appropriate dependency to your project's `pom.xml`.
+
+**Core (Java 17):** For using bitmap fonts with your own graphics backend.
+
+```xml
+<dependency>
+    <groupId>org.bfg</groupId>
+    <artifactId>bitmap-font-generator-core</artifactId>
+    <version>0.3.0-SNAPSHOT</version>
+</dependency>
+```
+
+**AWT backend (Java 21):** For font generation and image import/export using AWT. Includes the Core transitively.
+
+```xml
+<dependency>
+    <groupId>org.bfg</groupId>
+    <artifactId>bitmap-font-generator-backend-awt</artifactId>
+    <version>0.3.0-SNAPSHOT</version>
+</dependency>
+```
+
+### Gradle dependencies
+
+After running `mvn install`, add `mavenLocal()` to your project's dependency repositories in `settings.gradle.kts`.
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+    }
+}
+```
+
+Choose the appropriate dependency in your module's `build.gradle.kts`.
+
+**Core:**
+
+```kotlin
+dependencies {
+    implementation("org.bfg:bitmap-font-generator-core:0.3.0-SNAPSHOT")
+}
+```
+
+**AWT backend (includes the Core):**
+
+```kotlin
+dependencies {
+    implementation("org.bfg:bitmap-font-generator-backend-awt:0.3.0-SNAPSHOT")
+}
+```
 
 ### Text rendering
 
 The core provides the `BitmapTextRenderUtil` class to measure and draw text. The graphics-backend needs to be provided
 by implementing an `IBitmapGlyphRenderer`.
+The following example uses the AWT backend to import the bitmap font.
 
 ```java
-final BitmapFont font = Import.reimport(new File("font.png"), new File("font.xml"));
+final BitmapFont<?> font = AwtImport.reimport(new File("font.png"), new File("font.xml"));
 final IBitmapGlyphRenderer renderer = (glyphInfo, x, y, width, height) -> {
     // Render the glyph using your graphics backend (e.g. OpenGL, ...)
 };

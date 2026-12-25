@@ -1,5 +1,9 @@
 package org.bfg.cli;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
+import org.bfg.backend.awt.AwtExport;
+import org.bfg.backend.awt.BitmapFontGenerator;
+import org.bfg.backend.awt.FontStyle;
 import org.bfg.generate.*;
 
 import java.awt.*;
@@ -83,7 +87,7 @@ public final class MainCli {
 
         final Font font = FontStyle.newFontWithStyle(name, style, size);
         final GlyphRange range = new GlyphRange((char) rangeBegin, (char) rangeEnd);
-        final BitmapFont bitmapFont = BitmapFontGenerator.generate(font, range, antiAlias, invertYAxis);
+        final BitmapFont<AwtBitmapAtlas> bitmapFont = BitmapFontGenerator.generate(font, range, antiAlias, invertYAxis);
         try {
             final File imageFile = new File(outPath);
             final File xmlFile = new File(outXmlPath != null ? outXmlPath : outPath + ".xml");
@@ -96,7 +100,7 @@ public final class MainCli {
                     }
             }
 
-            Export.export(imageFile, xmlFile, bitmapFont, exportUV);
+            AwtExport.export(imageFile, xmlFile, bitmapFont, exportUV);
         } catch (IOException exception) {
             System.err.println("Error: " + exception.getMessage());
         }

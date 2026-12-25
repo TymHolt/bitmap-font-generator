@@ -1,12 +1,11 @@
 package org.bfg.render;
 
+import org.bfg.TestAtlas;
 import org.bfg.generate.BitmapFont;
-import org.bfg.generate.BitmapFontGenerator;
 import org.bfg.generate.GlyphInfo;
 import org.bfg.generate.GlyphRange;
 import org.junit.jupiter.api.Test;
 
-import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,7 +17,7 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void rendersGlyphsAtCorrectPositions() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final List<RenderedGlyph> renderedGlyphs = new ArrayList<>();
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil(null,
                 (glyphInfo, x, y, width, height) -> renderedGlyphs.add(new RenderedGlyph(glyphInfo, x, y, width, height)));
@@ -34,7 +33,7 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void scalesGlyphSizesAndPositions() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final List<RenderedGlyph> renderedGlyphs = new ArrayList<>();
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil(null,
                 (glyphInfo, x, y, width, height) -> renderedGlyphs.add(new RenderedGlyph(glyphInfo, x, y, width, height)));
@@ -45,7 +44,7 @@ class BitmapTextRenderUtilTest {
         final GlyphInfo a = bitmapFont.getGlyphInfo('A');
         final GlyphInfo b = bitmapFont.getGlyphInfo('B');
         final GlyphInfo c = bitmapFont.getGlyphInfo('C');
-        final float lineHeight = (bitmapFont.getMaxGlyphSize().height + bitmapFont.getLeading()) * scale;
+        final float lineHeight = (bitmapFont.getMaxGlyphHeight() + bitmapFont.getLeading()) * scale;
         assertEquals(3, renderedGlyphs.size());
         assertEquals(new RenderedGlyph(a, 10, 20, a.width * scale, a.height * scale), renderedGlyphs.get(0));
         assertEquals(new RenderedGlyph(b, 10 + a.width * scale, 20, b.width * scale, b.height * scale),
@@ -56,7 +55,7 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void rendersMultilineText() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final List<RenderedGlyph> renderedGlyphs = new ArrayList<>();
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil(null,
                 (glyphInfo, x, y, width, height) -> renderedGlyphs.add(new RenderedGlyph(glyphInfo, x, y, width, height)));
@@ -66,7 +65,7 @@ class BitmapTextRenderUtilTest {
         final GlyphInfo a = bitmapFont.getGlyphInfo('A');
         final GlyphInfo b = bitmapFont.getGlyphInfo('B');
         final GlyphInfo c = bitmapFont.getGlyphInfo('C');
-        final int lineHeight = bitmapFont.getMaxGlyphSize().height + bitmapFont.getLeading();
+        final int lineHeight = bitmapFont.getMaxGlyphHeight() + bitmapFont.getLeading();
         assertEquals(3, renderedGlyphs.size());
         assertEquals(new RenderedGlyph(a, 10, 20, a.width, a.height), renderedGlyphs.get(0));
         assertEquals(new RenderedGlyph(b, 10 + a.width, 20, b.width, b.height), renderedGlyphs.get(1));
@@ -75,7 +74,7 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void supportsWindowsLineBreaks() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final List<RenderedGlyph> renderedGlyphs = new ArrayList<>();
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil('?',
                 (glyphInfo, x, y, width, height) -> renderedGlyphs.add(new RenderedGlyph(glyphInfo, x, y, width, height)));
@@ -85,7 +84,7 @@ class BitmapTextRenderUtilTest {
         final GlyphInfo a = bitmapFont.getGlyphInfo('A');
         final GlyphInfo b = bitmapFont.getGlyphInfo('B');
         final GlyphInfo c = bitmapFont.getGlyphInfo('C');
-        final int lineHeight = bitmapFont.getMaxGlyphSize().height + bitmapFont.getLeading();
+        final int lineHeight = bitmapFont.getMaxGlyphHeight() + bitmapFont.getLeading();
         assertEquals(3, renderedGlyphs.size());
         assertEquals(new RenderedGlyph(a, 10, 20, a.width, a.height), renderedGlyphs.get(0));
         assertEquals(new RenderedGlyph(b, 10 + a.width, 20, b.width, b.height), renderedGlyphs.get(1));
@@ -98,7 +97,7 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void replacesMissingGlyphs() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final List<RenderedGlyph> renderedGlyphs = new ArrayList<>();
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil('?',
                 (glyphInfo, x, y, width, height) -> renderedGlyphs.add(new RenderedGlyph(glyphInfo, x, y, width, height)));
@@ -119,7 +118,7 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void skipsMissingGlyphsWithoutReplacement() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final List<RenderedGlyph> renderedGlyphs = new ArrayList<>();
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil(null,
                 (glyphInfo, x, y, width, height) -> renderedGlyphs.add(new RenderedGlyph(glyphInfo, x, y, width, height)));
@@ -136,7 +135,7 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void skipsMissingGlyphsIfReplacementIsUnavailable() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final List<RenderedGlyph> renderedGlyphs = new ArrayList<>();
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil('Y',
                 (glyphInfo, x, y, width, height) -> renderedGlyphs.add(new RenderedGlyph(glyphInfo, x, y, width, height)));
@@ -153,7 +152,7 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void measuresTextWidth() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil(null,
                 (glyphInfo, x, y, width, height) -> fail("Measuring text must not render glyphs"));
         final int width = bitmapFont.getGlyphInfo('A').width + bitmapFont.getGlyphInfo(' ').width
@@ -165,7 +164,7 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void measuresLongestLine() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil(null,
                 (glyphInfo, x, y, width, height) -> fail("Measuring text must not render glyphs"));
         final int width = bitmapFont.getGlyphInfo('A').width + bitmapFont.getGlyphInfo('B').width
@@ -178,10 +177,10 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void measuresTextHeight() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil(null,
                 (glyphInfo, x, y, width, height) -> fail("Measuring text must not render glyphs"));
-        final int glyphHeight = bitmapFont.getMaxGlyphSize().height;
+        final int glyphHeight = bitmapFont.getMaxGlyphHeight();
         final int leading = bitmapFont.getLeading();
 
         assertEquals(glyphHeight, renderUtil.getTextHeight(bitmapFont, "AB", 1.0f));
@@ -192,7 +191,7 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void measuresEmptyText() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final List<RenderedGlyph> renderedGlyphs = new ArrayList<>();
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil(null,
                 (glyphInfo, x, y, width, height) -> renderedGlyphs.add(new RenderedGlyph(glyphInfo, x, y, width, height)));
@@ -206,10 +205,10 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void includesEmptyLinesInTextHeight() {
-        final BitmapFont bitmapFont = createFont(false);
+        final BitmapFont<?> bitmapFont = createFont(false);
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil(null,
                 (glyphInfo, x, y, width, height) -> fail("Measuring text must not render glyphs"));
-        final int glyphHeight = bitmapFont.getMaxGlyphSize().height;
+        final int glyphHeight = bitmapFont.getMaxGlyphHeight();
         final int leading = bitmapFont.getLeading();
 
         assertEquals(2 * glyphHeight + leading, renderUtil.getTextHeight(bitmapFont, "ABC\n", 1.0f));
@@ -219,8 +218,8 @@ class BitmapTextRenderUtilTest {
 
     @Test
     void rendersIndependentlyOfAtlasYAxis() {
-        final BitmapFont normal = createFont(false);
-        final BitmapFont inverted = createFont(true);
+        final BitmapFont<?> normal = createFont(false);
+        final BitmapFont<?> inverted = createFont(true);
         final List<RenderedGlyph> renderedGlyphs = new ArrayList<>();
         final BitmapTextRenderUtil renderUtil = new BitmapTextRenderUtil(null,
                 (glyphInfo, x, y, width, height) -> renderedGlyphs.add(new RenderedGlyph(glyphInfo, x, y, width, height)));
@@ -244,9 +243,24 @@ class BitmapTextRenderUtilTest {
                 renderUtil.getTextHeight(inverted, "AB\nC", 1.0f));
     }
 
-    private static BitmapFont createFont(boolean invertedYAxis) {
-        final Font font = new Font(Font.DIALOG, Font.PLAIN, 20);
-        return BitmapFontGenerator.generate(font, new GlyphRange(' ', 'C'), false, invertedYAxis);
+    private static BitmapFont<?> createFont(boolean invertedYAxis) {
+        final GlyphRange range = new GlyphRange(' ', 'C');
+        final int maxGlyphWidth = 12;
+        final int glyphHeight = 20;
+        final TestAtlas atlas = new TestAtlas(512, 32);
+        final GlyphInfo[] infos = new GlyphInfo[range.getCount()];
+
+        for (int charCode = range.lowEnd; charCode <= range.highEnd; charCode++) {
+            final int index = charCode - range.lowEnd;
+            final int x = index * maxGlyphWidth;
+            final int y = invertedYAxis ? atlas.getHeight() : 0;
+            final int width = charCode == ' ' ? 5 : 8 + charCode % 5;
+            infos[index] = new GlyphInfo((char) charCode, x, y, width, glyphHeight,
+                (float) x / atlas.getWidth(), (float) y / atlas.getHeight(),
+                (float) width / atlas.getWidth(), (float) glyphHeight / atlas.getHeight());
+        }
+
+        return new BitmapFont<>(atlas, infos, range, 2, 15, 5, maxGlyphWidth, glyphHeight, invertedYAxis);
     }
 
     private record RenderedGlyph(GlyphInfo glyphInfo, float x, float y, float width, float height) {}

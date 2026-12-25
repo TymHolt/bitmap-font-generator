@@ -1,40 +1,43 @@
 package org.bfg.generate;
 
-import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 /**
- * An immutable representation of a bitmap font, containing a rendered atlas image and the corresponding glyph metrics.
- * This class is intended to be provided by a {@link BitmapFontGenerator}.
+ * A representation of a bitmap font, containing a rendered atlas and the corresponding glyph metrics.
+ * The atlas and glyph metrics array are stored without copying.
+ *
+ * @param <T> The type of the rendered bitmap atlas.
  */
-public final class BitmapFont {
+public final class BitmapFont<T extends IBitmapAtlas> {
 
-    private final BufferedImage atlasImage;
+    private final T atlas;
     private final GlyphInfo[] infos;
     private final GlyphRange range;
     private final int leading, ascent, descent;
-    private final Dimension maxGlyphSize;
+    private final int maxGlyphWidth, maxGlyphHeight;
     private final boolean invertedYAxis;
 
     /**
      * Creates a bitmap font object with the given data. The data is only verified on a basic level.
      *
-     * @param atlasImage    The atlas image containing the rendered glyphs. Must not be {@code null}.
-     * @param infos         The glyph metrics. Must not be {@code null}.
-     * @param range         The range of glyphs contained in the font. Must not be {@code null}.
-     * @param leading       The inter-line spacing of the font. Must be {@code >= 0}.
-     * @param ascent        The typical glyph size above the text baseline. Must be {@code >= 0}.
-     * @param descent       The typical glyph size beneath the text baseline.Must be {@code >= 0}.
-     * @param maxGlyphSize  The maximum size of a glyph. Must not be {@code null}.
-     * @param invertedYAxis If the glyph coordinates are inverted on the Y-axis.
+     * @param atlas          The atlas containing the rendered glyphs. Must not be {@code null}.
+     * @param infos          The glyph metrics, ordered by character code from the lower to the upper bound of the
+     *                       range, both inclusive. Must not be {@code null}.
+     * @param range          The range of glyphs contained in the font. Must not be {@code null}.
+     * @param leading        The inter-line spacing of the font. Must be {@code >= 0}.
+     * @param ascent         The typical glyph size above the text baseline. Must be {@code >= 0}.
+     * @param descent        The typical glyph size beneath the text baseline. Must be {@code >= 0}.
+     * @param maxGlyphWidth  The maximum width of a glyph.
+     * @param maxGlyphHeight The maximum height of a glyph.
+     * @param invertedYAxis  If the glyph coordinates are inverted on the Y-axis.
      * @throws NullPointerException     If any required argument is {@code null}.
-     * @throws IllegalArgumentException If any required argument is out of bounds.
+     * @throws IllegalArgumentException If the number of glyphs does not match the range or leading, ascent or descent
+     *                                  is negative.
      */
-    BitmapFont(BufferedImage atlasImage, GlyphInfo[] infos, GlyphRange range, int leading, int ascent, int descent,
-       Dimension maxGlyphSize, boolean invertedYAxis) {
-        Objects.requireNonNull(atlasImage);
-        this.atlasImage = atlasImage;
+    public BitmapFont(T atlas, GlyphInfo[] infos, GlyphRange range, int leading, int ascent, int descent,
+       int maxGlyphWidth, int maxGlyphHeight, boolean invertedYAxis) {
+        Objects.requireNonNull(atlas);
+        this.atlas = atlas;
 
         Objects.requireNonNull(infos);
         this.infos = infos;
@@ -50,8 +53,8 @@ public final class BitmapFont {
         this.ascent = ascent;
         this.descent = descent;
 
-        Objects.requireNonNull(maxGlyphSize);
-        this.maxGlyphSize = maxGlyphSize;
+        this.maxGlyphWidth = maxGlyphWidth;
+        this.maxGlyphHeight = maxGlyphHeight;
 
         this.invertedYAxis = invertedYAxis;
     }
@@ -68,23 +71,6 @@ public final class BitmapFont {
             return null;
 
         return this.infos[c - this.range.lowEnd];
-    }
-
-    /**
-     * Creates a new sub-image from this fonts atlas containing the glyph for the given character.
-     *
-     * @param c The character to be included in the sub-image.
-     * @return A new {@link BufferedImage} as the sub-image for the character. Returns {@code null} if {@code c}
-     *         is not included in this font.
-     */
-    public BufferedImage extrudeGlyph(char c) {
-        if (!this.range.contains(c))
-            return null;
-
-        // TODO This does not take inverted-Y into account
-        final GlyphInfo info = getGlyphInfo(c);
-        return this.atlasImage.getSubimage(info.x, info.y, Math.max(1, info.width),
-            Math.max(1, info.height));
     }
 
     /**
@@ -125,22 +111,30 @@ public final class BitmapFont {
     }
 
     /**
-     * Returns the generated atlas image that contains all rendered glyphs. This function exposes the true image object
-     * that is stored in this font and is never {@code null}.
+     * Returns the rendered bitmap atlas that contains all glyphs.
      *
-     * @return The generated {@link BufferedImage} stored in this font.
+     * @return The atlas stored in this font.
      */
-    public BufferedImage getAtlasImage() {
-        return this.atlasImage;
+    public T getAtlas() {
+        return this.atlas;
     }
 
     /**
-     * Returns the maximum size of a glyph in this font.
+     * Returns the maximum width of a glyph in this font.
      *
-     * @return A new {@link Dimension} with the maximum glyph size.
+     * @return The maximum glyph width in pixels.
      */
-    public Dimension getMaxGlyphSize() {
-        return new Dimension(this.maxGlyphSize);
+    public int getMaxGlyphWidth() {
+        return this.maxGlyphWidth;
+    }
+
+    /**
+     * Returns the maximum height of a glyph in this font.
+     *
+     * @return The maximum glyph height in pixels.
+     */
+    public int getMaxGlyphHeight() {
+        return this.maxGlyphHeight;
     }
 
     /**

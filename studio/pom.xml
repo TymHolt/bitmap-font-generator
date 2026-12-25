@@ -17,7 +17,7 @@
     <dependencies>
         <dependency>
             <groupId>org.bfg</groupId>
-            <artifactId>bitmap-font-generator-core</artifactId>
+            <artifactId>bitmap-font-generator-backend-awt</artifactId>
             <version>${project.version}</version>
         </dependency>
     </dependencies>

@@ -14,6 +14,10 @@
 
     <artifactId>bitmap-font-generator-core</artifactId>
 
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

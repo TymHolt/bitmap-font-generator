@@ -1,4 +1,4 @@
-package org.bfg.generate;
+package org.bfg.backend.awt;
 
 import java.awt.Font;
 import java.util.Objects;

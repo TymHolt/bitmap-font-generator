@@ -1,5 +1,6 @@
 package org.bfg.gui.tabs.file;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.bfg.generate.BitmapFont;
 import org.bfg.gui.IGuiPresenter;
 import org.bfg.gui.custom.BitmapFontPanel;
@@ -23,7 +24,7 @@ public final class ImportTabView extends TabView {
      * @param font         The imported font to display, must not be {@code null}.
      * @param guiPresenter The parent presenter for the GUI, must not be {@code null}.
      */
-    public ImportTabView(BitmapFont font, IGuiPresenter guiPresenter) {
+    public ImportTabView(BitmapFont<AwtBitmapAtlas> font, IGuiPresenter guiPresenter) {
         super(new BorderLayout());
 
         this.glyphView = new GlyphView();
@@ -44,7 +45,7 @@ public final class ImportTabView extends TabView {
      *
      * @param font The imported font, must not be {@code null}.
      */
-    void setBitmapFont(BitmapFont font) {
+    void setBitmapFont(BitmapFont<AwtBitmapAtlas> font) {
         this.bitmapFontPanel.setBitmapFont(font);
         this.glyphView.setBitmapFont(font);
     }

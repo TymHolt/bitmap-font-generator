@@ -1,9 +1,10 @@
 package org.bfg.gui.tabs.file;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
+import org.bfg.backend.awt.AwtExport;
+import org.bfg.backend.awt.BitmapFontGenerator;
+import org.bfg.backend.awt.FontStyle;
 import org.bfg.generate.BitmapFont;
-import org.bfg.generate.BitmapFontGenerator;
-import org.bfg.generate.Export;
-import org.bfg.generate.FontStyle;
 import org.bfg.generate.GlyphInfo;
 import org.bfg.generate.GlyphRange;
 import org.bfg.gui.IGuiPresenter;
@@ -12,7 +13,6 @@ import org.bfg.gui.tabs.file.property.PropertyView;
 
 import javax.swing.JOptionPane;
 import java.awt.Font;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.Objects;
 
@@ -23,7 +23,7 @@ public final class FileTabPresenter implements FileTabView.IFileTabPresenter {
 
     private final FileTabView view;
     private final IGuiPresenter guiPresenter;
-    private BitmapFont font;
+    private BitmapFont<AwtBitmapAtlas> font;
 
     /**
      * Binds this presenter to the given {@code view} and generates the initial font.
@@ -64,9 +64,9 @@ public final class FileTabPresenter implements FileTabView.IFileTabPresenter {
     }
 
     private void updateTitle() {
-        final BufferedImage atlasImage = this.font.getAtlasImage();
-        final int width = atlasImage.getWidth();
-        final int height = atlasImage.getHeight();
+        final AwtBitmapAtlas atlas = this.font.getAtlas();
+        final int width = atlas.getWidth();
+        final int height = atlas.getHeight();
         final String fontName = this.view.getPropertyView().getFontName();
         this.guiPresenter.onRenameTab(this.view, fontName + " (" + width + "x" + height + ")");
 
@@ -106,7 +106,7 @@ public final class FileTabPresenter implements FileTabView.IFileTabPresenter {
 
         try {
             // TODO Ask if overwrite
-            Export.export(result.imageFile, result.dataFile, this.font, result.exportUV);
+            AwtExport.export(result.imageFile, result.dataFile, this.font, result.exportUV);
         } catch (IOException exception) {
             JOptionPane.showMessageDialog(this.view, exception.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }

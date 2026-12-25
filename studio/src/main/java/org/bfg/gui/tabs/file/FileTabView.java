@@ -1,5 +1,6 @@
 package org.bfg.gui.tabs.file;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.bfg.generate.BitmapFont;
 import org.bfg.generate.GlyphInfo;
 import org.bfg.gui.custom.BitmapFontPanel;
@@ -100,7 +101,7 @@ public final class FileTabView extends TabView {
      *
      * @param font The generated font.
      */
-    public void setBitmapFont(BitmapFont font) {
+    public void setBitmapFont(BitmapFont<AwtBitmapAtlas> font) {
         this.bitmapFontPanel.setBitmapFont(font);
         this.glyphView.setBitmapFont(font);
     }
