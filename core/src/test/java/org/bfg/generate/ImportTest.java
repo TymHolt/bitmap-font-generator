@@ -1,6 +1,8 @@
 package org.bfg.generate;
 
 import org.bfg.backend.awt.AwtBitmapAtlas;
+import org.bfg.backend.awt.AwtExport;
+import org.bfg.backend.awt.AwtImport;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -27,8 +29,8 @@ class ImportTest {
         final File imageFile = directory.resolve("atlas.png").toFile();
         final File dataFile = directory.resolve("atlas.xml").toFile();
 
-        Export.export(imageFile, dataFile, original, false);
-        final BitmapFont<AwtBitmapAtlas> imported = Import.reimport(imageFile, dataFile);
+        AwtExport.export(imageFile, dataFile, original, false);
+        final BitmapFont<AwtBitmapAtlas> imported = AwtImport.reimport(imageFile, dataFile);
 
         assertEquals(original.getLeading(), imported.getLeading());
         assertEquals(original.getAscent(), imported.getAscent());

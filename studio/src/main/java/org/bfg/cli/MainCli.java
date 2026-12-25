@@ -1,6 +1,7 @@
 package org.bfg.cli;
 
 import org.bfg.backend.awt.AwtBitmapAtlas;
+import org.bfg.backend.awt.AwtExport;
 import org.bfg.generate.*;
 
 import java.awt.*;
@@ -97,7 +98,7 @@ public final class MainCli {
                     }
             }
 
-            Export.export(imageFile, xmlFile, bitmapFont, exportUV);
+            AwtExport.export(imageFile, xmlFile, bitmapFont, exportUV);
         } catch (IOException exception) {
             System.err.println("Error: " + exception.getMessage());
         }

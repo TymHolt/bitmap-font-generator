@@ -1,6 +1,7 @@
 package org.bfg.generate;
 
 import org.bfg.backend.awt.AwtBitmapAtlas;
+import org.bfg.backend.awt.AwtExport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
@@ -31,7 +32,7 @@ class ExportTest {
         assertEquals(1, bitmapFont.getRange().getCount());
         assertEquals(Character.MAX_VALUE, bitmapFont.getGlyphInfo(Character.MAX_VALUE).charValue);
 
-        Export.export(imageFile.toFile(), xmlFile.toFile(), bitmapFont, false);
+        AwtExport.export(imageFile.toFile(), xmlFile.toFile(), bitmapFont, false);
 
         final NodeList glyphs = DocumentBuilderFactory.newInstance().newDocumentBuilder()
                 .parse(xmlFile.toFile()).getDocumentElement().getElementsByTagName("glyph");
@@ -47,7 +48,7 @@ class ExportTest {
         final Path imageFile = directory.resolve("atlas.png");
         final Path xmlFile = directory.resolve("atlas.xml");
 
-        Export.export(imageFile.toFile(), xmlFile.toFile(), bitmapFont, exportUv);
+        AwtExport.export(imageFile.toFile(), xmlFile.toFile(), bitmapFont, exportUv);
 
         final BufferedImage exportedAtlas = ImageIO.read(imageFile.toFile());
         assertEquals(bitmapFont.getAtlas().getWidth(), exportedAtlas.getWidth());

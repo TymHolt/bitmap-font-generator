@@ -1,9 +1,9 @@
 package org.bfg.gui.tabs.file;
 
 import org.bfg.backend.awt.AwtBitmapAtlas;
+import org.bfg.backend.awt.AwtExport;
 import org.bfg.generate.BitmapFont;
 import org.bfg.generate.BitmapFontGenerator;
-import org.bfg.generate.Export;
 import org.bfg.generate.FontStyle;
 import org.bfg.generate.GlyphInfo;
 import org.bfg.generate.GlyphRange;
@@ -106,7 +106,7 @@ public final class FileTabPresenter implements FileTabView.IFileTabPresenter {
 
         try {
             // TODO Ask if overwrite
-            Export.export(result.imageFile, result.dataFile, this.font, result.exportUV);
+            AwtExport.export(result.imageFile, result.dataFile, this.font, result.exportUV);
         } catch (IOException exception) {
             JOptionPane.showMessageDialog(this.view, exception.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }

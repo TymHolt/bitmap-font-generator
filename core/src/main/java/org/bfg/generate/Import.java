@@ -1,49 +1,46 @@
 package org.bfg.generate;
 
-import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
-import javax.imageio.ImageIO;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
 /**
- * This class provides a utility function for importing a {@link BitmapFont} from files previously exported using
- * {@link Export}.
+ * This class provides a utility function for importing a {@link BitmapFont} from an atlas and metadata previously
+ * exported using {@link Export}.
  */
 public final class Import {
 
     /**
-     * Imports a {@link BitmapFont} from previously exported files. An image file containing the rendered atlas and a
-     * {@code .xml} file containing the font and glyph metadata. Importing only from an image file is not possible.
+     * Imports a {@link BitmapFont} from a previously loaded atlas and XML metadata. The caller is responsible for
+     * closing the input stream.
      *
-     * @param imageFile The atlas image in a format supported by {@link ImageIO}, must not be {@code null}.
-     * @param dataFile  The {@code .xml} file for the metadata, must not be {@code null}.
+     * @param atlas           The atlas containing the rendered glyphs, must not be {@code null}.
+     * @param dataInputStream The input stream containing the XML metadata, must not be {@code null}.
+     * @param <T>             The type of the bitmap atlas.
+     * @return The imported {@link BitmapFont}.
+     * @throws IllegalArgumentException If the atlas dimensions are not positive.
+     * @throws IOException              If the metadata cannot be read or is invalid.
      */
-    public static BitmapFont<AwtBitmapAtlas> reimport(File imageFile, File dataFile) throws IOException {
-        Objects.requireNonNull(imageFile);
-        Objects.requireNonNull(dataFile);
+    public static <T extends IBitmapAtlas> BitmapFont<T> reimport(T atlas, InputStream dataInputStream)
+            throws IOException {
+        Objects.requireNonNull(atlas);
+        Objects.requireNonNull(dataInputStream);
 
-        final BufferedImage atlas;
-        try {
-            atlas = ImageIO.read(imageFile);
-        } catch (IOException exception) {
-            throw new IOException("Could not read font atlas from " + imageFile, exception);
-        }
-        
-        if (atlas == null)
-            throw new IOException("Unsupported font atlas image in " + imageFile);
+        final int atlasWidth = atlas.getWidth();
+        final int atlasHeight = atlas.getHeight();
+        if (atlasWidth <= 0 || atlasHeight <= 0)
+            throw new IllegalArgumentException("Atlas dimensions must be positive");
 
         final Document data;
         try {
@@ -51,14 +48,14 @@ public final class Import {
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
             factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-            data = factory.newDocumentBuilder().parse(dataFile);
+            data = factory.newDocumentBuilder().parse(dataInputStream);
         } catch (ParserConfigurationException | SAXException | IOException exception) {
-            throw new IOException("Could not read font metadata from " + dataFile, exception);
+            throw new IOException("Could not read font metadata", exception);
         }
 
         final Element font = data.getDocumentElement();
         if (!font.getTagName().equals("font"))
-            throw new IOException("Expected <font> as the root element in " + dataFile);
+            throw new IOException("Expected <font> as the root element");
 
         final int leading = readNonNegativeInt(font, "leading");
         final int ascent = readNonNegativeInt(font, "ascent");
@@ -66,7 +63,7 @@ public final class Import {
         final boolean invertedYAxis = switch (font.getAttribute("invertedYAxis")) {
             case "", "false" -> false;
             case "true" -> true;
-            default -> throw new IOException("Invalid invertedYAxis value in " + dataFile);
+            default -> throw new IOException("Invalid invertedYAxis value");
         };
 
         final Map<Integer, GlyphData> glyphs = new HashMap<>();
@@ -89,16 +86,14 @@ public final class Import {
         }
 
         if (glyphs.isEmpty())
-            throw new IOException("No glyph entries in " + dataFile);
+            throw new IOException("No glyph entries");
 
         final int firstId = Collections.min(glyphs.keySet());
         final int lastId = Collections.max(glyphs.keySet());
         final GlyphRange range = new GlyphRange((char) firstId, (char) lastId);
         if (glyphs.size() != range.getCount())
-            throw new IOException("Missing glyph IDs in range " + firstId + " to " + lastId + " in " + dataFile);
+            throw new IOException("Missing glyph IDs in range " + firstId + " to " + lastId);
 
-        final int atlasWidth = atlas.getWidth();
-        final int atlasHeight = atlas.getHeight();
         final GlyphInfo[] glyphInfos = new GlyphInfo[range.getCount()];
         // The generator reserves at least one pixel of width per glyph slot.
         int maxGlyphWidth = 1;
@@ -107,7 +102,7 @@ public final class Import {
             final GlyphData glyph = glyphs.get(id);
             final int imageY = invertedYAxis ? atlasHeight - glyph.y() : glyph.y();
             if (glyph.x() > atlasWidth - glyph.width() || imageY < 0 || imageY > atlasHeight - glyph.height())
-                throw new IOException("Glyph ID " + id + " is outside the atlas in " + dataFile);
+                throw new IOException("Glyph ID " + id + " is outside the atlas");
 
             final float u = (float) glyph.x() / atlasWidth;
             final float v = (float) glyph.y() / atlasHeight;
@@ -119,8 +114,8 @@ public final class Import {
             maxGlyphHeight = Math.max(maxGlyphHeight, glyph.height());
         }
 
-        return new BitmapFont<>(new AwtBitmapAtlas(atlas), glyphInfos, range, leading, ascent, descent, maxGlyphWidth,
-            maxGlyphHeight, invertedYAxis);
+        return new BitmapFont<>(atlas, glyphInfos, range, leading, ascent, descent, maxGlyphWidth, maxGlyphHeight,
+            invertedYAxis);
     }
 
     private static int readNonNegativeInt(Element element, String attribute) throws IOException {

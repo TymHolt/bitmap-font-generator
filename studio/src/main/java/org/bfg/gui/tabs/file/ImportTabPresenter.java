@@ -1,8 +1,8 @@
 package org.bfg.gui.tabs.file;
 
 import org.bfg.backend.awt.AwtBitmapAtlas;
+import org.bfg.backend.awt.AwtExport;
 import org.bfg.generate.BitmapFont;
-import org.bfg.generate.Export;
 import org.bfg.gui.IGuiPresenter;
 import org.bfg.gui.tabs.TabView.ITabPresenter;
 import org.bfg.gui.tabs.file.dialog.ExportDialog;
@@ -50,7 +50,7 @@ final class ImportTabPresenter implements ITabPresenter {
             return;
 
         try {
-            Export.export(result.imageFile, result.dataFile, this.font, result.exportUV);
+            AwtExport.export(result.imageFile, result.dataFile, this.font, result.exportUV);
         } catch (IOException exception) {
             JOptionPane.showMessageDialog(this.view, exception.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
