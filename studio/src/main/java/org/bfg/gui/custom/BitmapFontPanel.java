@@ -162,16 +162,17 @@ public final class BitmapFontPanel extends JPanel implements MouseMotionListener
         graphics.drawImage(this.renderImage, xOffset, yOffset, size, size, null);
 
         if (this.showGridFlag && this.font != null) {
-            final Dimension maxGlyphSize = this.font.getMaxGlyphSize();
+            final int maxGlyphWidth = this.font.getMaxGlyphWidth();
+            final int maxGlyphHeight = this.font.getMaxGlyphHeight();
             graphics.setColor(Color.RED);
 
-            for (int x = maxGlyphSize.width; x < renderWidth; x += maxGlyphSize.width) {
+            for (int x = maxGlyphWidth; x < renderWidth; x += maxGlyphWidth) {
                 final float normalizedX = (float) x / (float) renderWidth;
                 final int frameX = Math.round(normalizedX * (float) size) + xOffset;
                 graphics.drawLine(frameX, yOffset, frameX, yOffset + size - 1);
             }
 
-            for (int y = maxGlyphSize.height; y > 0 && y < renderHeight; y += maxGlyphSize.height) {
+            for (int y = maxGlyphHeight; y > 0 && y < renderHeight; y += maxGlyphHeight) {
                 final float normalizedY = (float) y / (float) renderHeight;
                 final int frameY = Math.round(normalizedY * (float) size) + yOffset;
                 graphics.drawLine(xOffset, frameY, xOffset + size - 1, frameY);

@@ -9,7 +9,6 @@ import javax.imageio.ImageIO;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -101,7 +100,8 @@ public final class Import {
         final int atlasHeight = atlas.getHeight();
         final GlyphInfo[] glyphInfos = new GlyphInfo[range.getCount()];
         // The generator reserves at least one pixel of width per glyph slot.
-        final Dimension maxGlyphSize = new Dimension(1, 0);
+        int maxGlyphWidth = 1;
+        int maxGlyphHeight = 0;
         for (int id = firstId; id <= lastId; id++) {
             final GlyphData glyph = glyphs.get(id);
             final int imageY = invertedYAxis ? atlasHeight - glyph.y() : glyph.y();
@@ -114,11 +114,12 @@ public final class Import {
             final float vHeight = (float) glyph.height() / atlasHeight;
             glyphInfos[id - firstId] = new GlyphInfo((char) id, glyph.x(), glyph.y(), glyph.width(), glyph.height(),
                 u, v, uWidth, vHeight);
-            maxGlyphSize.width = Math.max(maxGlyphSize.width, glyph.width());
-            maxGlyphSize.height = Math.max(maxGlyphSize.height, glyph.height());
+            maxGlyphWidth = Math.max(maxGlyphWidth, glyph.width());
+            maxGlyphHeight = Math.max(maxGlyphHeight, glyph.height());
         }
 
-        return new BitmapFont(atlas, glyphInfos, range, leading, ascent, descent, maxGlyphSize, invertedYAxis);
+        return new BitmapFont(atlas, glyphInfos, range, leading, ascent, descent, maxGlyphWidth, maxGlyphHeight,
+            invertedYAxis);
     }
 
     private static int readNonNegativeInt(Element element, String attribute) throws IOException {

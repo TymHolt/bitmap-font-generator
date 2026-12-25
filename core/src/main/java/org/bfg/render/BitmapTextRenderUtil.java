@@ -121,7 +121,7 @@ public final class BitmapTextRenderUtil {
             return 0;
 
         final float lineHeight = getLineHeight(font, scale);
-        float height = font.getMaxGlyphSize().height * scale;
+        float height = font.getMaxGlyphHeight() * scale;
         for (int index = 0; index < text.length(); index++) {
             if (text.charAt(index) == '\n')
                 height += lineHeight;
@@ -139,6 +139,6 @@ public final class BitmapTextRenderUtil {
     }
 
     private static float getLineHeight(BitmapFont font, float scale) {
-        return (font.getMaxGlyphSize().height + font.getLeading()) * scale;
+        return (font.getMaxGlyphHeight() + font.getLeading()) * scale;
     }
 }

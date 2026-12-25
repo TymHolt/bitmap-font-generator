@@ -32,7 +32,8 @@ public final class BitmapFontGenerator {
         BufferedImage atlasImage = createAtlasImage(atlasWidth, atlasHeight);
         Graphics2D atlasGraphics = atlasImage.createGraphics();
         FontMetrics fontMetrics = atlasGraphics.getFontMetrics();
-        Dimension maxGlyphSize = new Dimension(1, 1);
+        int maxGlyphWidth = 1;
+        int maxGlyphHeight = 1;
         int glyphsPerRow = 0;
 
         // Find atlas size to fit all glyphs (power of 2 for textures)
@@ -47,16 +48,16 @@ public final class BitmapFontGenerator {
             fontMetrics = atlasGraphics.getFontMetrics();
 
             // Determine max glyph size
-            maxGlyphSize.height = fontMetrics.getMaxAscent() + fontMetrics.getMaxDescent();
+            maxGlyphHeight = fontMetrics.getMaxAscent() + fontMetrics.getMaxDescent();
             // int is important. Otherwise, infinite loop if range.highEnd is maximum value.
             for (int charCode = range.lowEnd; charCode <= range.highEnd; charCode++)
-                maxGlyphSize.width = Math.max(maxGlyphSize.width, fontMetrics.charWidth((char) charCode));
+                maxGlyphWidth = Math.max(maxGlyphWidth, fontMetrics.charWidth((char) charCode));
 
             // Check if atlas fits all glyphs
-            glyphsPerRow = atlasWidth / maxGlyphSize.width;
+            glyphsPerRow = atlasWidth / maxGlyphWidth;
             final float requiredRowsFloat = (float) range.getCount() / (float) glyphsPerRow;
             final int requiredRows = (int) Math.ceil(requiredRowsFloat);
-            final int requiredHeight = requiredRows * maxGlyphSize.height;
+            final int requiredHeight = requiredRows * maxGlyphHeight;
 
             // Atlas size is enough -> break loop
             if (requiredHeight < atlasHeight && glyphsPerRow != 0)
@@ -77,15 +78,15 @@ public final class BitmapFontGenerator {
             final int glyphIndex = charCode - range.lowEnd;
             final int column = glyphIndex % glyphsPerRow;
             final int row = glyphIndex / glyphsPerRow;
-            final int atlasX = column * maxGlyphSize.width;
-            final int atlasY = row * maxGlyphSize.height;
+            final int atlasX = column * maxGlyphWidth;
+            final int atlasY = row * maxGlyphHeight;
             final int baseline = fontMetrics.getMaxAscent() + atlasY;
 
             atlasGraphics.drawString(String.valueOf(character), atlasX, baseline);
 
             final int realY = invertYAxis ? atlasHeight - atlasY : atlasY;
             final int glyphWidth = fontMetrics.charWidth(character);
-            final int glyphHeight = maxGlyphSize.height;
+            final int glyphHeight = maxGlyphHeight;
             final float u = (float) atlasX / (float) atlasWidth;
             final float v = (float) realY / (float) atlasHeight;
             final float uWidth = (float) glyphWidth / (float) atlasWidth;
@@ -96,7 +97,7 @@ public final class BitmapFontGenerator {
 
         atlasGraphics.dispose();
         return new BitmapFont(atlasImage, glyphInfos, range, fontMetrics.getLeading(), fontMetrics.getAscent(),
-            fontMetrics.getDescent(), maxGlyphSize, invertYAxis);
+            fontMetrics.getDescent(), maxGlyphWidth, maxGlyphHeight, invertYAxis);
     }
 
     private static BufferedImage createAtlasImage(int width, int height) {

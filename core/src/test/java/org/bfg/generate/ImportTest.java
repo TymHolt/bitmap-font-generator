@@ -32,7 +32,8 @@ class ImportTest {
         assertEquals(original.getLeading(), imported.getLeading());
         assertEquals(original.getAscent(), imported.getAscent());
         assertEquals(original.getDescent(), imported.getDescent());
-        assertEquals(original.getMaxGlyphSize(), imported.getMaxGlyphSize());
+        assertEquals(original.getMaxGlyphWidth(), imported.getMaxGlyphWidth());
+        assertEquals(original.getMaxGlyphHeight(), imported.getMaxGlyphHeight());
         assertEquals(invertedYAxis, imported.isYAxisInverted());
         assertEquals(range.lowEnd, imported.getRange().lowEnd);
         assertEquals(range.highEnd, imported.getRange().highEnd);
