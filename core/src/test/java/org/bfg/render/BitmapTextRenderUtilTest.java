@@ -1,9 +1,9 @@
 package org.bfg.render;
 
+import org.bfg.TestAtlas;
 import org.bfg.generate.BitmapFont;
 import org.bfg.generate.GlyphInfo;
 import org.bfg.generate.GlyphRange;
-import org.bfg.generate.IBitmapAtlas;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -261,19 +261,6 @@ class BitmapTextRenderUtilTest {
         }
 
         return new BitmapFont<>(atlas, infos, range, 2, 15, 5, maxGlyphWidth, glyphHeight, invertedYAxis);
-    }
-
-    private record TestAtlas(int width, int height) implements IBitmapAtlas {
-
-        @Override
-        public int getWidth() {
-            return this.width;
-        }
-
-        @Override
-        public int getHeight() {
-            return this.height;
-        }
     }
 
     private record RenderedGlyph(GlyphInfo glyphInfo, float x, float y, float width, float height) {}
