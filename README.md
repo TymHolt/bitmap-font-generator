@@ -46,7 +46,8 @@ arguments to run with a **GUI** or use command line arguments to run the generat
 ```
 
 ### Build
-This project uses **Maven** and targets **Java 21**. Build all modules from the repository root.
+This project uses **Maven** and requires **Java 21** to build all modules from the repository root.
+The Core targets **Java 17**.
 
 ```sh
 mvn clean package
@@ -54,13 +55,36 @@ mvn clean package
 
 - `core/target/bitmap-font-generator-core-0.3.0-SNAPSHOT.jar` contains bitmap font data structures, XML import and export,
   and text rendering utilities independent of an underlying graphics-backend.
-  Use the Maven dependency `org.bfg:bitmap-font-generator-core:0.3.0-SNAPSHOT` in other projects.
-  To make it available in your local Maven repository, run `mvn install` from the repository root.
 - `backend-awt/target/bitmap-font-generator-backend-awt-0.3.0-SNAPSHOT.jar` contains AWT font generation and PNG/XML
-  import and export. Use the Maven dependency `org.bfg:bitmap-font-generator-backend-awt:0.3.0-SNAPSHOT`.
+  import and export.
 - `studio/target/bitmap-font-generator-studio-0.3.0-SNAPSHOT.jar` contains the GUI, CLI, AWT backend, and Core.
   Launch it with `java -jar studio/target/bitmap-font-generator-studio-0.3.0-SNAPSHOT.jar`.
   Pass CLI arguments to the same JAR for command-line use.
+
+### Maven dependencies
+
+Run `mvn install` from the repository root to make the libraries available in your local Maven repository.
+Add the appropriate dependency to your project's `pom.xml`.
+
+**Core (Java 17):** For using bitmap fonts with your own graphics backend.
+
+```xml
+<dependency>
+    <groupId>org.bfg</groupId>
+    <artifactId>bitmap-font-generator-core</artifactId>
+    <version>0.3.0-SNAPSHOT</version>
+</dependency>
+```
+
+**AWT backend (Java 21):** For font generation and image import/export using AWT. Includes the Core transitively.
+
+```xml
+<dependency>
+    <groupId>org.bfg</groupId>
+    <artifactId>bitmap-font-generator-backend-awt</artifactId>
+    <version>0.3.0-SNAPSHOT</version>
+</dependency>
+```
 
 ### Text rendering
 
