@@ -22,7 +22,7 @@ public final class Export {
 
     /**
      * Exports the font and glyph metadata of a {@link BitmapFont} as XML. The atlas image itself is not exported.
-     * The given {@link OutputStream} is not closed bny this method.
+     * The given {@link OutputStream} is not closed by this method.
      *
      * @param dataOutputStream The output stream for the XML metadata, must not be {@code null}.
      * @param bitmapFont       The font to export, must not be {@code null}.
@@ -68,7 +68,11 @@ public final class Export {
 
             final Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
+            try {
+                transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
+            } catch (IllegalArgumentException ignored) {
+                // This property is optional and may not be supported by all transformers.
+            }
             transformer.transform(new DOMSource(document), new StreamResult(dataOutputStream));
         } catch (ParserConfigurationException | TransformerException exception) {
             throw new IOException(exception);
