@@ -40,7 +40,7 @@ public final class BitmapTextRenderUtil {
      * @param y     The starting Y coordinate of the text.
      * @param scale The scale factor for the glyph sizes and positioning.
      */
-    public void render(BitmapFont font, String text, float x, float y, float scale) {
+    public void render(BitmapFont<?> font, String text, float x, float y, float scale) {
         Objects.requireNonNull(font);
         Objects.requireNonNull(text);
 
@@ -79,7 +79,7 @@ public final class BitmapTextRenderUtil {
      * @param scale The scale factor for the glyph sizes and positioning.
      * @return The scaled text width, or {@code 0} if the text is empty.
      */
-    public float getTextWidth(BitmapFont font, String text, float scale) {
+    public float getTextWidth(BitmapFont<?> font, String text, float scale) {
         Objects.requireNonNull(font);
         Objects.requireNonNull(text);
 
@@ -113,7 +113,7 @@ public final class BitmapTextRenderUtil {
      * @param scale The scale factor for the glyph sizes and positioning.
      * @return The scaled text height, or {@code 0} if the text is empty.
      */
-    public float getTextHeight(BitmapFont font, String text, float scale) {
+    public float getTextHeight(BitmapFont<?> font, String text, float scale) {
         Objects.requireNonNull(font);
         Objects.requireNonNull(text);
 
@@ -130,7 +130,7 @@ public final class BitmapTextRenderUtil {
         return height;
     }
 
-    private GlyphInfo resolveGlyph(BitmapFont font, char c) {
+    private GlyphInfo resolveGlyph(BitmapFont<?> font, char c) {
         GlyphInfo glyphInfo = font.getGlyphInfo(c);
         if (glyphInfo == null && this.replacement != null)
             glyphInfo = font.getGlyphInfo(this.replacement);
@@ -138,7 +138,7 @@ public final class BitmapTextRenderUtil {
         return glyphInfo;
     }
 
-    private static float getLineHeight(BitmapFont font, float scale) {
+    private static float getLineHeight(BitmapFont<?> font, float scale) {
         return (font.getMaxGlyphHeight() + font.getLeading()) * scale;
     }
 }

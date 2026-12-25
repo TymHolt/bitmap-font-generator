@@ -1,5 +1,6 @@
 package org.bfg.generate;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -33,13 +34,13 @@ public final class Export {
      * @throws NullPointerException If a required argument is {@code null}.
      * @throws IOException          If the files cannot be created or written.
      */
-    public static void export(File imageFile, File dataFile, BitmapFont bitmapFont, boolean exportUV)
+    public static void export(File imageFile, File dataFile, BitmapFont<AwtBitmapAtlas> bitmapFont, boolean exportUV)
             throws IOException {
         Objects.requireNonNull(imageFile);
         Objects.requireNonNull(dataFile);
         Objects.requireNonNull(bitmapFont);
 
-        ImageIO.write(bitmapFont.getAtlasImage(), "PNG", imageFile);
+        ImageIO.write(bitmapFont.getAtlas().getImage(), "PNG", imageFile);
 
         try {
             final Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();

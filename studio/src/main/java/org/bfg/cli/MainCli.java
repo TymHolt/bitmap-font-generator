@@ -1,5 +1,6 @@
 package org.bfg.cli;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.bfg.generate.*;
 
 import java.awt.*;
@@ -83,7 +84,7 @@ public final class MainCli {
 
         final Font font = FontStyle.newFontWithStyle(name, style, size);
         final GlyphRange range = new GlyphRange((char) rangeBegin, (char) rangeEnd);
-        final BitmapFont bitmapFont = BitmapFontGenerator.generate(font, range, antiAlias, invertYAxis);
+        final BitmapFont<AwtBitmapAtlas> bitmapFont = BitmapFontGenerator.generate(font, range, antiAlias, invertYAxis);
         try {
             final File imageFile = new File(outPath);
             final File xmlFile = new File(outXmlPath != null ? outXmlPath : outPath + ".xml");

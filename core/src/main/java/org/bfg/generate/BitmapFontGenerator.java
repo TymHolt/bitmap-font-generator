@@ -1,5 +1,7 @@
 package org.bfg.generate;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
+
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Objects;
@@ -20,9 +22,9 @@ public final class BitmapFontGenerator {
      * @param antiAliased  If the rendered font should use antialiasing.
      * @param invertYAxis  If the Y-axis of the glyph coordinates should be inverted.
      * @return A new {@link BitmapFont} containing all data.
-     * @throws NullPointerException If needed arguments are null.
      */
-    public static BitmapFont generate(Font font, GlyphRange range, boolean antiAliased, boolean invertYAxis) {
+    public static BitmapFont<AwtBitmapAtlas> generate(Font font, GlyphRange range, boolean antiAliased,
+        boolean invertYAxis) {
         Objects.requireNonNull(font, "Font is null");
         Objects.requireNonNull(range, "Range is null");
 
@@ -96,8 +98,8 @@ public final class BitmapFontGenerator {
         }
 
         atlasGraphics.dispose();
-        return new BitmapFont(atlasImage, glyphInfos, range, fontMetrics.getLeading(), fontMetrics.getAscent(),
-            fontMetrics.getDescent(), maxGlyphWidth, maxGlyphHeight, invertYAxis);
+        return new BitmapFont<>(new AwtBitmapAtlas(atlasImage), glyphInfos, range, fontMetrics.getLeading(),
+            fontMetrics.getAscent(), fontMetrics.getDescent(), maxGlyphWidth, maxGlyphHeight, invertYAxis);
     }
 
     private static BufferedImage createAtlasImage(int width, int height) {

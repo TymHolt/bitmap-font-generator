@@ -1,5 +1,6 @@
 package org.bfg.generate;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Font;
@@ -16,10 +17,12 @@ class BitmapFontGeneratorTest {
     @Test
     void generatesGlyphsForTheInclusiveRangeWithinTheAtlas() {
         final Font font = new Font(Font.DIALOG, Font.PLAIN, 20);
-        final BitmapFont bitmapFont = BitmapFontGenerator.generate(font, new GlyphRange('A', 'C'), false, false);
-        final BufferedImage atlas = bitmapFont.getAtlasImage();
+        final BitmapFont<AwtBitmapAtlas> bitmapFont = BitmapFontGenerator.generate(font, new GlyphRange('A', 'C'), false, false);
+        final BufferedImage atlas = bitmapFont.getAtlas().getImage();
 
         assertNotNull(atlas);
+        assertEquals(atlas.getWidth(), bitmapFont.getAtlas().getWidth());
+        assertEquals(atlas.getHeight(), bitmapFont.getAtlas().getHeight());
         assertEquals(3, bitmapFont.getRange().getCount());
         assertNull(bitmapFont.getGlyphInfo('@'));
         assertNull(bitmapFont.getGlyphInfo('D'));
@@ -39,10 +42,10 @@ class BitmapFontGeneratorTest {
     void invertsGlyphYCoordinatesWithoutChangingTheAtlas() {
         final Font font = new Font(Font.DIALOG, Font.PLAIN, 20);
         final GlyphRange range = new GlyphRange('A', 'Z');
-        final BitmapFont normal = BitmapFontGenerator.generate(font, range, false, false);
-        final BitmapFont inverted = BitmapFontGenerator.generate(font, range, false, true);
-        final BufferedImage normalAtlas = normal.getAtlasImage();
-        final BufferedImage invertedAtlas = inverted.getAtlasImage();
+        final BitmapFont<AwtBitmapAtlas> normal = BitmapFontGenerator.generate(font, range, false, false);
+        final BitmapFont<AwtBitmapAtlas> inverted = BitmapFontGenerator.generate(font, range, false, true);
+        final BufferedImage normalAtlas = normal.getAtlas().getImage();
+        final BufferedImage invertedAtlas = inverted.getAtlas().getImage();
         final int atlasWidth = normalAtlas.getWidth();
         final int atlasHeight = normalAtlas.getHeight();
 

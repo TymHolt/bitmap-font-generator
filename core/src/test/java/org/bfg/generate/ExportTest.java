@@ -1,5 +1,6 @@
 package org.bfg.generate;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
@@ -23,7 +24,7 @@ class ExportTest {
     void exportsTheHighestCharValue(@TempDir Path directory) throws Exception {
         final Font font = new Font(Font.DIALOG, Font.PLAIN, 20);
         final GlyphRange range = new GlyphRange(Character.MAX_VALUE, Character.MAX_VALUE);
-        final BitmapFont bitmapFont = BitmapFontGenerator.generate(font, range, false, false);
+        final BitmapFont<AwtBitmapAtlas> bitmapFont = BitmapFontGenerator.generate(font, range, false, false);
         final Path imageFile = directory.resolve("atlas.png");
         final Path xmlFile = directory.resolve("atlas.xml");
 
@@ -42,15 +43,15 @@ class ExportTest {
     @ValueSource(booleans = {false, true})
     void exportsPngAndGlyphMetadata(boolean exportUv, @TempDir Path directory) throws Exception {
         final Font font = new Font(Font.DIALOG, Font.PLAIN, 20);
-        final BitmapFont bitmapFont = BitmapFontGenerator.generate(font, new GlyphRange('A', 'C'), false, false);
+        final BitmapFont<AwtBitmapAtlas> bitmapFont = BitmapFontGenerator.generate(font, new GlyphRange('A', 'C'), false, false);
         final Path imageFile = directory.resolve("atlas.png");
         final Path xmlFile = directory.resolve("atlas.xml");
 
         Export.export(imageFile.toFile(), xmlFile.toFile(), bitmapFont, exportUv);
 
         final BufferedImage exportedAtlas = ImageIO.read(imageFile.toFile());
-        assertEquals(bitmapFont.getAtlasImage().getWidth(), exportedAtlas.getWidth());
-        assertEquals(bitmapFont.getAtlasImage().getHeight(), exportedAtlas.getHeight());
+        assertEquals(bitmapFont.getAtlas().getWidth(), exportedAtlas.getWidth());
+        assertEquals(bitmapFont.getAtlas().getHeight(), exportedAtlas.getHeight());
 
         final Element root = DocumentBuilderFactory.newInstance().newDocumentBuilder()
                 .parse(xmlFile.toFile()).getDocumentElement();

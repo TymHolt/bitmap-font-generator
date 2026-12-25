@@ -1,5 +1,6 @@
 package org.bfg.gui.tabs.file;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.bfg.generate.BitmapFont;
 import org.bfg.generate.Export;
 import org.bfg.gui.IGuiPresenter;
@@ -16,7 +17,7 @@ import java.util.Objects;
 final class ImportTabPresenter implements ITabPresenter {
 
     private final ImportTabView view;
-    private final BitmapFont font;
+    private final BitmapFont<AwtBitmapAtlas> font;
     private final IGuiPresenter guiPresenter;
 
     /**
@@ -26,7 +27,7 @@ final class ImportTabPresenter implements ITabPresenter {
      * @param font         The imported font to display, must not be {@code null}.
      * @param guiPresenter The parent presenter for the GUI, must not be {@code null}.
      */
-    ImportTabPresenter(ImportTabView view, BitmapFont font, IGuiPresenter guiPresenter) {
+    ImportTabPresenter(ImportTabView view, BitmapFont<AwtBitmapAtlas> font, IGuiPresenter guiPresenter) {
         Objects.requireNonNull(font);
         Objects.requireNonNull(guiPresenter);
 

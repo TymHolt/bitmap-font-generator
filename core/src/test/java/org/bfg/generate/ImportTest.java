@@ -1,5 +1,6 @@
 package org.bfg.generate;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -22,12 +23,12 @@ class ImportTest {
             throws IOException {
         final Font font = new Font(Font.DIALOG, Font.PLAIN, 20);
         final GlyphRange range = new GlyphRange('A', 'C');
-        final BitmapFont original = BitmapFontGenerator.generate(font, range, false, invertedYAxis);
+        final BitmapFont<AwtBitmapAtlas> original = BitmapFontGenerator.generate(font, range, false, invertedYAxis);
         final File imageFile = directory.resolve("atlas.png").toFile();
         final File dataFile = directory.resolve("atlas.xml").toFile();
 
         Export.export(imageFile, dataFile, original, false);
-        final BitmapFont imported = Import.reimport(imageFile, dataFile);
+        final BitmapFont<AwtBitmapAtlas> imported = Import.reimport(imageFile, dataFile);
 
         assertEquals(original.getLeading(), imported.getLeading());
         assertEquals(original.getAscent(), imported.getAscent());
@@ -38,8 +39,8 @@ class ImportTest {
         assertEquals(range.lowEnd, imported.getRange().lowEnd);
         assertEquals(range.highEnd, imported.getRange().highEnd);
 
-        final BufferedImage originalAtlas = original.getAtlasImage();
-        final BufferedImage importedAtlas = imported.getAtlasImage();
+        final BufferedImage originalAtlas = original.getAtlas().getImage();
+        final BufferedImage importedAtlas = imported.getAtlas().getImage();
         final int width = originalAtlas.getWidth();
         final int height = originalAtlas.getHeight();
         assertEquals(width, importedAtlas.getWidth());

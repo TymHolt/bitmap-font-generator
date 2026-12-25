@@ -1,5 +1,6 @@
 package org.bfg.gui;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.bfg.generate.BitmapFont;
 import org.bfg.generate.Import;
 import org.bfg.gui.tabs.TabView;
@@ -66,7 +67,7 @@ public final class MainGuiPresenter implements MainGui.IMainGuiPresenter {
         }
 
         try {
-            final BitmapFont font = Import.reimport(result.imageFile, result.dataFile);
+            final BitmapFont<AwtBitmapAtlas> font = Import.reimport(result.imageFile, result.dataFile);
             final ImportTabView view = new ImportTabView(font, this);
             view.getPresenter().setShowGrid(this.showGridFlag);
             view.getPresenter().setShowUvCoordinates(this.showUvCoordinatesFlag);

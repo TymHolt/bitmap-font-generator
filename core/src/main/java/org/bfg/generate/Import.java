@@ -1,5 +1,6 @@
 package org.bfg.generate;
 
+import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -18,7 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * This class provides a utility function for importing a {@link BitmapFont}from files previously exported using
+ * This class provides a utility function for importing a {@link BitmapFont} from files previously exported using
  * {@link Export}.
  */
 public final class Import {
@@ -30,7 +31,7 @@ public final class Import {
      * @param imageFile The atlas image in a format supported by {@link ImageIO}, must not be {@code null}.
      * @param dataFile  The {@code .xml} file for the metadata, must not be {@code null}.
      */
-    public static BitmapFont reimport(File imageFile, File dataFile) throws IOException {
+    public static BitmapFont<AwtBitmapAtlas> reimport(File imageFile, File dataFile) throws IOException {
         Objects.requireNonNull(imageFile);
         Objects.requireNonNull(dataFile);
 
@@ -118,8 +119,8 @@ public final class Import {
             maxGlyphHeight = Math.max(maxGlyphHeight, glyph.height());
         }
 
-        return new BitmapFont(atlas, glyphInfos, range, leading, ascent, descent, maxGlyphWidth, maxGlyphHeight,
-            invertedYAxis);
+        return new BitmapFont<>(new AwtBitmapAtlas(atlas), glyphInfos, range, leading, ascent, descent, maxGlyphWidth,
+            maxGlyphHeight, invertedYAxis);
     }
 
     private static int readNonNegativeInt(Element element, String attribute) throws IOException {

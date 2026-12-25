@@ -66,7 +66,7 @@ The core provides the `BitmapTextRenderUtil` class to measure and draw text. The
 by implementing an `IBitmapGlyphRenderer`.
 
 ```java
-final BitmapFont font = Import.reimport(new File("font.png"), new File("font.xml"));
+final BitmapFont<?> font = Import.reimport(new File("font.png"), new File("font.xml"));
 final IBitmapGlyphRenderer renderer = (glyphInfo, x, y, width, height) -> {
     // Render the glyph using your graphics backend (e.g. OpenGL, ...)
 };

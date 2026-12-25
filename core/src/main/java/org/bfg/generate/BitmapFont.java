@@ -1,15 +1,15 @@
 package org.bfg.generate;
 
-import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 /**
  * An immutable representation of a bitmap font, containing a rendered atlas image and the corresponding glyph metrics.
- * This class is intended to be provided by a {@link BitmapFontGenerator}.
+ *
+ * @param <T> The type of the rendered bitmap atlas.
  */
-public final class BitmapFont {
+public final class BitmapFont<T extends IBitmapAtlas> {
 
-    private final BufferedImage atlasImage;
+    private final T atlas;
     private final GlyphInfo[] infos;
     private final GlyphRange range;
     private final int leading, ascent, descent;
@@ -19,7 +19,7 @@ public final class BitmapFont {
     /**
      * Creates a bitmap font object with the given data. The data is only verified on a basic level.
      *
-     * @param atlasImage     The atlas image containing the rendered glyphs. Must not be {@code null}.
+     * @param atlas          The atlas containing the rendered glyphs. Must not be {@code null}.
      * @param infos          The glyph metrics. Must not be {@code null}.
      * @param range          The range of glyphs contained in the font. Must not be {@code null}.
      * @param leading        The inter-line spacing of the font. Must be {@code >= 0}.
@@ -31,10 +31,10 @@ public final class BitmapFont {
      * @throws NullPointerException     If any required argument is {@code null}.
      * @throws IllegalArgumentException If any required argument is out of bounds.
      */
-    BitmapFont(BufferedImage atlasImage, GlyphInfo[] infos, GlyphRange range, int leading, int ascent, int descent,
+    BitmapFont(T atlas, GlyphInfo[] infos, GlyphRange range, int leading, int ascent, int descent,
        int maxGlyphWidth, int maxGlyphHeight, boolean invertedYAxis) {
-        Objects.requireNonNull(atlasImage);
-        this.atlasImage = atlasImage;
+        Objects.requireNonNull(atlas);
+        this.atlas = atlas;
 
         Objects.requireNonNull(infos);
         this.infos = infos;
@@ -68,23 +68,6 @@ public final class BitmapFont {
             return null;
 
         return this.infos[c - this.range.lowEnd];
-    }
-
-    /**
-     * Creates a new sub-image from this fonts atlas containing the glyph for the given character.
-     *
-     * @param c The character to be included in the sub-image.
-     * @return A new {@link BufferedImage} as the sub-image for the character. Returns {@code null} if {@code c}
-     *         is not included in this font.
-     */
-    public BufferedImage extrudeGlyph(char c) {
-        if (!this.range.contains(c))
-            return null;
-
-        // TODO This does not take inverted-Y into account
-        final GlyphInfo info = getGlyphInfo(c);
-        return this.atlasImage.getSubimage(info.x, info.y, Math.max(1, info.width),
-            Math.max(1, info.height));
     }
 
     /**
@@ -125,13 +108,12 @@ public final class BitmapFont {
     }
 
     /**
-     * Returns the generated atlas image that contains all rendered glyphs. This function exposes the true image object
-     * that is stored in this font and is never {@code null}.
+     * Returns the rendered bitmap atlas that contains all glyphs.
      *
-     * @return The generated {@link BufferedImage} stored in this font.
+     * @return The atlas stored in this font.
      */
-    public BufferedImage getAtlasImage() {
-        return this.atlasImage;
+    public T getAtlas() {
+        return this.atlas;
     }
 
     /**
