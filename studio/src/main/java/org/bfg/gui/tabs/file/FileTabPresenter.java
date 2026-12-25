@@ -2,9 +2,9 @@ package org.bfg.gui.tabs.file;
 
 import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.bfg.backend.awt.AwtExport;
+import org.bfg.backend.awt.BitmapFontGenerator;
+import org.bfg.backend.awt.FontStyle;
 import org.bfg.generate.BitmapFont;
-import org.bfg.generate.BitmapFontGenerator;
-import org.bfg.generate.FontStyle;
 import org.bfg.generate.GlyphInfo;
 import org.bfg.generate.GlyphRange;
 import org.bfg.gui.IGuiPresenter;

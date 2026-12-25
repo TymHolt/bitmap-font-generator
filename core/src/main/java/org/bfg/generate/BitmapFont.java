@@ -31,7 +31,7 @@ public final class BitmapFont<T extends IBitmapAtlas> {
      * @throws NullPointerException     If any required argument is {@code null}.
      * @throws IllegalArgumentException If any required argument is out of bounds.
      */
-    BitmapFont(T atlas, GlyphInfo[] infos, GlyphRange range, int leading, int ascent, int descent,
+    public BitmapFont(T atlas, GlyphInfo[] infos, GlyphRange range, int leading, int ascent, int descent,
        int maxGlyphWidth, int maxGlyphHeight, boolean invertedYAxis) {
         Objects.requireNonNull(atlas);
         this.atlas = atlas;

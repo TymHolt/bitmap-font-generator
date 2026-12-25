@@ -48,7 +48,7 @@ public final class GlyphInfo {
      * @param uWidth    Normalized width.
      * @param vHeight   Normalized height.
      */
-    GlyphInfo(char charValue, int x, int y, int width, int height, float u, float v, float uWidth, float vHeight) {
+    public GlyphInfo(char charValue, int x, int y, int width, int height, float u, float v, float uWidth, float vHeight) {
         this.charValue = charValue;
         this.x = x;
         this.y = y;

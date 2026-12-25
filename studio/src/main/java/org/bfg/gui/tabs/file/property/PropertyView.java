@@ -1,6 +1,6 @@
 package org.bfg.gui.tabs.file.property;
 
-import org.bfg.generate.FontStyle;
+import org.bfg.backend.awt.FontStyle;
 import org.bfg.gui.tabs.file.property.controls.BooleanCheckBoxControl;
 import org.bfg.gui.tabs.file.property.controls.ControlValueChangeObserver;
 import org.bfg.gui.tabs.file.property.controls.IntegerSpinnerControl;

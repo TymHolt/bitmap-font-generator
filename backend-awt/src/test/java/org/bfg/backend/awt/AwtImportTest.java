@@ -1,8 +1,8 @@
-package org.bfg.generate;
+package org.bfg.backend.awt;
 
-import org.bfg.backend.awt.AwtBitmapAtlas;
-import org.bfg.backend.awt.AwtExport;
-import org.bfg.backend.awt.AwtImport;
+import org.bfg.generate.BitmapFont;
+import org.bfg.generate.GlyphInfo;
+import org.bfg.generate.GlyphRange;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-class ImportTest {
+class AwtImportTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})

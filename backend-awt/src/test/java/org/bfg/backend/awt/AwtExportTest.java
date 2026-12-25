@@ -1,7 +1,7 @@
-package org.bfg.generate;
+package org.bfg.backend.awt;
 
-import org.bfg.backend.awt.AwtBitmapAtlas;
-import org.bfg.backend.awt.AwtExport;
+import org.bfg.generate.BitmapFont;
+import org.bfg.generate.GlyphRange;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
@@ -18,7 +18,7 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class ExportTest {
+class AwtExportTest {
 
     @Test
     @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)

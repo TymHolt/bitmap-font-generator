@@ -1,12 +1,11 @@
 package org.bfg.render;
 
 import org.bfg.generate.BitmapFont;
-import org.bfg.generate.BitmapFontGenerator;
 import org.bfg.generate.GlyphInfo;
 import org.bfg.generate.GlyphRange;
+import org.bfg.generate.IBitmapAtlas;
 import org.junit.jupiter.api.Test;
 
-import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -245,8 +244,36 @@ class BitmapTextRenderUtilTest {
     }
 
     private static BitmapFont<?> createFont(boolean invertedYAxis) {
-        final Font font = new Font(Font.DIALOG, Font.PLAIN, 20);
-        return BitmapFontGenerator.generate(font, new GlyphRange(' ', 'C'), false, invertedYAxis);
+        final GlyphRange range = new GlyphRange(' ', 'C');
+        final int maxGlyphWidth = 12;
+        final int glyphHeight = 20;
+        final TestAtlas atlas = new TestAtlas(512, 32);
+        final GlyphInfo[] infos = new GlyphInfo[range.getCount()];
+
+        for (int charCode = range.lowEnd; charCode <= range.highEnd; charCode++) {
+            final int index = charCode - range.lowEnd;
+            final int x = index * maxGlyphWidth;
+            final int y = invertedYAxis ? atlas.getHeight() : 0;
+            final int width = charCode == ' ' ? 5 : 8 + charCode % 5;
+            infos[index] = new GlyphInfo((char) charCode, x, y, width, glyphHeight,
+                (float) x / atlas.getWidth(), (float) y / atlas.getHeight(),
+                (float) width / atlas.getWidth(), (float) glyphHeight / atlas.getHeight());
+        }
+
+        return new BitmapFont<>(atlas, infos, range, 2, 15, 5, maxGlyphWidth, glyphHeight, invertedYAxis);
+    }
+
+    private record TestAtlas(int width, int height) implements IBitmapAtlas {
+
+        @Override
+        public int getWidth() {
+            return this.width;
+        }
+
+        @Override
+        public int getHeight() {
+            return this.height;
+        }
     }
 
     private record RenderedGlyph(GlyphInfo glyphInfo, float x, float y, float width, float height) {}

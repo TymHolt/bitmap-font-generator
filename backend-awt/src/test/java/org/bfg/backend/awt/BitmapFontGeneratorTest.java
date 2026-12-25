@@ -1,6 +1,8 @@
-package org.bfg.generate;
+package org.bfg.backend.awt;
 
-import org.bfg.backend.awt.AwtBitmapAtlas;
+import org.bfg.generate.BitmapFont;
+import org.bfg.generate.GlyphInfo;
+import org.bfg.generate.GlyphRange;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Font;

@@ -2,6 +2,8 @@ package org.bfg.cli;
 
 import org.bfg.backend.awt.AwtBitmapAtlas;
 import org.bfg.backend.awt.AwtExport;
+import org.bfg.backend.awt.BitmapFontGenerator;
+import org.bfg.backend.awt.FontStyle;
 import org.bfg.generate.*;
 
 import java.awt.*;

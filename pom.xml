@@ -13,6 +13,7 @@
 
     <modules>
         <module>core</module>
+        <module>backend-awt</module>
         <module>studio</module>
     </modules>
 
