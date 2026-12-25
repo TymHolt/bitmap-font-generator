@@ -24,7 +24,7 @@ public final class Import {
 
     /**
      * Imports a {@link BitmapFont} from a previously loaded atlas and XML metadata. The caller is responsible for
-     * closing the input stream.
+     * closing the input stream. UV coordinates are calculated from the glyph bounds and atlas dimensions.
      *
      * @param atlas           The atlas containing the rendered glyphs, must not be {@code null}.
      * @param dataInputStream The input stream containing the XML metadata, must not be {@code null}.

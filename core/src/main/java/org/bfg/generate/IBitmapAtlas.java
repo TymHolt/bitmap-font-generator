@@ -6,12 +6,12 @@ package org.bfg.generate;
 public interface IBitmapAtlas {
 
     /**
-     * @return Returns the width of the atlas image in pixels.
+     * @return The width of the atlas image in pixels, must be {@code > 0}.
      */
     int getWidth();
 
     /**
-     * @return Returns the height of the atlas image in pixels.
+     * @return The height of the atlas image in pixels, must be {@code > 0}.
      */
     int getHeight();
 }

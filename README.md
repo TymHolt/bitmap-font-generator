@@ -30,7 +30,7 @@ arguments to run with a **GUI** or use command line arguments to run the generat
 ### XML Metadata
 
 ```xml
-<font leading="0">
+<font leading="0" ascent="10" descent="3" invertedYAxis="false">
     <glyph id="0" x="0" y="0" width="3" height="13"/>
     <glyph id="1" x="10" y="0" width="3" height="13"/>
     <glyph id="2" x="20" y="0" width="3" height="13"/>
@@ -41,7 +41,7 @@ arguments to run with a **GUI** or use command line arguments to run the generat
     <glyph id="7" x="70" y="0" width="3" height="13"/>
     <glyph id="8" x="80" y="0" width="3" height="13"/>
     <glyph id="9" x="90" y="0" width="3" height="13"/>
-    <...>
+    <!-- ... -->
 </font>
 ```
 
@@ -86,10 +86,42 @@ Add the appropriate dependency to your project's `pom.xml`.
 </dependency>
 ```
 
+### Gradle dependencies
+
+After running `mvn install`, add `mavenLocal()` to your project's dependency repositories in `settings.gradle.kts`.
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+    }
+}
+```
+
+Choose the appropriate dependency in your module's `build.gradle.kts`.
+
+**Core:**
+
+```kotlin
+dependencies {
+    implementation("org.bfg:bitmap-font-generator-core:0.3.0-SNAPSHOT")
+}
+```
+
+**AWT backend (includes the Core):**
+
+```kotlin
+dependencies {
+    implementation("org.bfg:bitmap-font-generator-backend-awt:0.3.0-SNAPSHOT")
+}
+```
+
 ### Text rendering
 
 The core provides the `BitmapTextRenderUtil` class to measure and draw text. The graphics-backend needs to be provided
 by implementing an `IBitmapGlyphRenderer`.
+The following example uses the AWT backend to import the bitmap font.
 
 ```java
 final BitmapFont<?> font = AwtImport.reimport(new File("font.png"), new File("font.xml"));

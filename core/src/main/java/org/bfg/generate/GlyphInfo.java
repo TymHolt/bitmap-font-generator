@@ -9,12 +9,10 @@ public final class GlyphInfo {
     /** Character this glyph metadata is for. */
     public final char charValue;
 
-    /** X coordinate (left edge) of this glyph on the rendered atlas in pixels. */
+    /** X coordinate of the glyph origin on the atlas in pixels. */
     public final int x;
 
-    /** Y coordinate of this glyph on the rendered atlas in pixels. Top or bottom depending on if the y-axis is inverted
-     *  for the font.
-     */
+    /** Y coordinate of the glyph origin on the atlas in pixels. */
     public final int y;
 
     /** Glyph width on the atlas in pixels. */

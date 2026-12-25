@@ -15,14 +15,13 @@ public final class GlyphRange {
      * Creates a range from {@code '\\u0000'} through {@code highEnd}, both inclusive.
      *
      * @param highEnd The last inclusive character in the range.
-     * @throws IllegalArgumentException If {@code highEnd} is less than {@code 0}.
      */
     public GlyphRange(char highEnd) {
         this((char) 0, highEnd);
     }
 
     /**
-     * Creates a range from {@code '\\u0000'} through {@code highEnd}, both inclusive.
+     * Creates a range from {@code lowEnd} through {@code highEnd}, both inclusive.
      *
      * @param lowEnd  The first inclusive character in the range.
      * @param highEnd The last inclusive character in the range.

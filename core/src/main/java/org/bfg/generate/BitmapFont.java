@@ -3,7 +3,8 @@ package org.bfg.generate;
 import java.util.Objects;
 
 /**
- * An immutable representation of a bitmap font, containing a rendered atlas image and the corresponding glyph metrics.
+ * A representation of a bitmap font, containing a rendered atlas and the corresponding glyph metrics.
+ * The atlas and glyph metrics array are stored without copying.
  *
  * @param <T> The type of the rendered bitmap atlas.
  */
@@ -20,7 +21,8 @@ public final class BitmapFont<T extends IBitmapAtlas> {
      * Creates a bitmap font object with the given data. The data is only verified on a basic level.
      *
      * @param atlas          The atlas containing the rendered glyphs. Must not be {@code null}.
-     * @param infos          The glyph metrics. Must not be {@code null}.
+     * @param infos          The glyph metrics, ordered by character code from the lower to the upper bound of the
+     *                       range, both inclusive. Must not be {@code null}.
      * @param range          The range of glyphs contained in the font. Must not be {@code null}.
      * @param leading        The inter-line spacing of the font. Must be {@code >= 0}.
      * @param ascent         The typical glyph size above the text baseline. Must be {@code >= 0}.
@@ -29,7 +31,8 @@ public final class BitmapFont<T extends IBitmapAtlas> {
      * @param maxGlyphHeight The maximum height of a glyph.
      * @param invertedYAxis  If the glyph coordinates are inverted on the Y-axis.
      * @throws NullPointerException     If any required argument is {@code null}.
-     * @throws IllegalArgumentException If any required argument is out of bounds.
+     * @throws IllegalArgumentException If the number of glyphs does not match the range or leading, ascent or descent
+     *                                  is negative.
      */
     public BitmapFont(T atlas, GlyphInfo[] infos, GlyphRange range, int leading, int ascent, int descent,
        int maxGlyphWidth, int maxGlyphHeight, boolean invertedYAxis) {
